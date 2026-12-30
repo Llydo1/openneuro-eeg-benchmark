@@ -361,8 +361,18 @@ def _train_torch_classifier(
     max_epochs: int,
     batch_size: int,
     lr: float,
+    patience: int = 4,
+    min_delta: float = 1e-3,
 ) -> dict[str, Any]:
+    import os
+
     torch, nn, _F, (DataLoader, TensorDataset) = _require_torch()
+    n_threads_env = os.environ.get("OPENNEURO_TORCH_THREADS")
+    if n_threads_env and n_threads_env.isdigit():
+        torch.set_num_threads(max(1, int(n_threads_env)))
+    else:
+        torch.set_num_threads(min(8, max(1, (os.cpu_count() or 4) // 4)))
+
     torch.manual_seed(int(seed))
     np.random.seed(int(seed))
 
@@ -383,10 +393,11 @@ def _train_torch_classifier(
     has_val = X_val is not None and y_val is not None and len(X_val) > 0
     best_val_loss = float("inf")
     best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+    stale_epochs = 0
 
-    if has_val:
-        X_va_t = torch.from_numpy(np.ascontiguousarray(X_val, dtype=np.float32)).to(device)
-        y_va_t = torch.from_numpy(np.ascontiguousarray(y_val, dtype=np.int64)).to(device)
+    val_x_np = np.ascontiguousarray(X_val, dtype=np.float32) if has_val else None
+    val_y_np = np.ascontiguousarray(y_val, dtype=np.int64) if has_val else None
+    eval_step = max(int(batch_size), 256)
 
     for _epoch in range(int(max_epochs)):
         model.train()
@@ -399,14 +410,33 @@ def _train_torch_classifier(
             loss.backward()
             optimizer.step()
 
-        if has_val:
+        if has_val and val_x_np is not None and val_y_np is not None:
             model.eval()
+            val_loss_sum = 0.0
+            val_n = 0
             with torch.no_grad():
-                val_logits_t = model(X_va_t)
-                val_loss = float(criterion(val_logits_t, y_va_t).item())
-            if val_loss <= best_val_loss:
+                for start in range(0, len(val_x_np), eval_step):
+                    xvb = torch.from_numpy(val_x_np[start : start + eval_step]).to(device)
+                    yvb = torch.from_numpy(val_y_np[start : start + eval_step]).to(device)
+                    bloss = float(criterion(model(xvb), yvb).item())
+                    val_loss_sum += bloss * len(yvb)
+                    val_n += len(yvb)
+            val_loss = val_loss_sum / max(val_n, 1)
+            if val_loss < best_val_loss - float(min_delta):
                 best_val_loss = val_loss
-                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                best_state = {
+                    k: v.detach().cpu().clone() for k, v in model.state_dict().items()
+                }
+                stale_epochs = 0
+            else:
+                if val_loss <= best_val_loss:
+                    best_val_loss = val_loss
+                    best_state = {
+                        k: v.detach().cpu().clone() for k, v in model.state_dict().items()
+                    }
+                stale_epochs += 1
+                if patience > 0 and stale_epochs >= int(patience):
+                    break
         else:
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
@@ -460,9 +490,10 @@ def fit_predict_eegnet_torch(
     n_classes: int,
     *,
     seed: int = 42,
-    max_epochs: int = 20,
-    batch_size: int = 64,
-    lr: float = 1e-3,
+    max_epochs: int = 15,
+    batch_size: int = 256,
+    lr: float = 2e-3,
+    patience: int = 4,
 ) -> dict[str, Any]:
     """Train compact PyTorch EEGNet (Lawhern et al., 2018) with train-fold normalization."""
     tr = np.asarray(epochs_train, dtype=np.float64)
@@ -495,6 +526,7 @@ def fit_predict_eegnet_torch(
         max_epochs=max_epochs,
         batch_size=batch_size,
         lr=lr,
+        patience=patience,
     )
     out.pop("model", None)
     return out
@@ -601,9 +633,10 @@ def fit_predict_spec_cnn_with_occlusion(
     freqs_hz: np.ndarray,
     *,
     seed: int = 42,
-    max_epochs: int = 15,
-    batch_size: int = 64,
-    lr: float = 1e-3,
+    max_epochs: int = 12,
+    batch_size: int = 256,
+    lr: float = 2e-3,
+    patience: int = 4,
 ) -> dict[str, Any]:
     """Train compact 2D Spectrogram CNN (fit-on-train-only) + exact frequency-band occlusion."""
     tr = np.asarray(spec_train, dtype=np.float64)
@@ -635,6 +668,7 @@ def fit_predict_spec_cnn_with_occlusion(
         max_epochs=max_epochs,
         batch_size=batch_size,
         lr=lr,
+        patience=patience,
     )
     trained_model = out.pop("model")
     if y_test is not None and len(y_test) > 0:

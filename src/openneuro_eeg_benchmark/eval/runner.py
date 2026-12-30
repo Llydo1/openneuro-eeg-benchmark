@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import csv
 import json
+import subprocess
+import time
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import eeg_leakguard
 import numpy as np
 from sklearn.model_selection import GroupShuffleSplit, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
@@ -51,6 +54,31 @@ DEFAULT_SEEDS: tuple[int, ...] = (42, 123, 2026)
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def _eeg_leakguard_provenance() -> dict[str, Any]:
+    """Record exact eeg-leakguard version and git commit SHA for cross-repo reproducibility."""
+    version = str(getattr(eeg_leakguard, "__version__", "unknown"))
+    git_sha: str | None = None
+    pkg_file = getattr(eeg_leakguard, "__file__", None)
+    if pkg_file:
+        pkg_dir = Path(pkg_file).resolve().parent
+        proc = subprocess.run(
+            ["git", "-C", str(pkg_dir), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            git_sha = proc.stdout.strip()
+    return {"version": version, "git_sha": git_sha}
+
+
+def _log_progress(stage: str, start_t: float | None = None) -> None:
+    ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
+    suffix = f" ({time.perf_counter() - start_t:.1f}s)" if start_t is not None else ""
+    print(f"[{ts} UTC] {stage}{suffix}", flush=True)
 
 
 def _cohort_provenance(cohort: LoadedCohort) -> dict[str, Any]:
@@ -611,6 +639,7 @@ def _run_ds004504_task(
                 )
 
             for m_name in model_names:
+                t_m = time.perf_counter()
                 res = _evaluate_cv_model(
                     m_name,
                     folds,
@@ -622,6 +651,11 @@ def _run_ds004504_task(
                     occlusion_h_freq=45.0,
                     occlusion_n_channels=19,
                     occlusion_include_aperiodic=True,
+                )
+                _log_progress(
+                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}: "
+                    f"bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                    t_m,
                 )
                 oof_store[proto][m_name][0].append(res["_oof_preds"])
                 oof_store[proto][m_name][1].append(res["_valid_mask"])
@@ -719,6 +753,7 @@ def run_ds004504_benchmark(
         "dataset_doi": dataset_doi,
         "how_to_acknowledge": how_to_ack,
         "data_source": "REAL_OPENNEURO:ds004504",
+        "eeg_leakguard_provenance": _eeg_leakguard_provenance(),
         "seeds": list(seeds),
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "metadata_csv": csv_meta,
@@ -867,6 +902,7 @@ def run_ds003969_benchmark(
                 )
 
             for m_name in model_names:
+                t_m = time.perf_counter()
                 res = _evaluate_cv_model(
                     m_name,
                     folds,
@@ -878,6 +914,11 @@ def run_ds003969_benchmark(
                     occlusion_h_freq=45.0,
                     occlusion_n_channels=19,
                     occlusion_include_aperiodic=True,
+                )
+                _log_progress(
+                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}: "
+                    f"bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                    t_m,
                 )
                 oof_store[proto][m_name][0].append(res["_oof_preds"])
                 oof_store[proto][m_name][1].append(res["_valid_mask"])
@@ -980,6 +1021,7 @@ def run_ds003969_benchmark(
         "dataset_doi": prov["dataset_doi"],
         "how_to_acknowledge": prov["how_to_acknowledge"],
         "data_source": "REAL_OPENNEURO:ds003969",
+        "eeg_leakguard_provenance": _eeg_leakguard_provenance(),
         "seeds": list(seeds),
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "provenance": prov,
@@ -1368,6 +1410,7 @@ def run_ds006110_ood_benchmark(
         "dataset_doi": prov["dataset_doi"],
         "how_to_acknowledge": prov["how_to_acknowledge"],
         "data_source": "REAL_OPENNEURO:ds004504+ds003969+ds006110",
+        "eeg_leakguard_provenance": _eeg_leakguard_provenance(),
         "seeds": list(seeds),
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "provenance": prov,
@@ -1422,6 +1465,7 @@ def run_all_benchmarks(
     )
     summary = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
+        "eeg_leakguard_provenance": _eeg_leakguard_provenance(),
         "seeds": list(seeds),
         "dataset_dois": {
             "ds004504": r1["dataset_doi"],
