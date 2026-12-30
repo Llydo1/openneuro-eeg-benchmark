@@ -1,11 +1,13 @@
-"""Process-parallel fold execution and cohort subsetting helpers."""
+"""Process-parallel fold execution (SharedMemory zero-copy) and cohort subsetting helpers."""
 
 from __future__ import annotations
 
 import os
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import suppress
 from dataclasses import replace
+from multiprocessing.shared_memory import SharedMemory
 from typing import Any
 
 import numpy as np
@@ -18,6 +20,14 @@ from openneuro_eeg_benchmark.models.baselines import (
 )
 
 TORCH_MODEL_NAMES: frozenset[str] = frozenset({"CompactEEGNet", "SpectrogramCNN"})
+_COMPACT_OUT_KEYS: tuple[str, ...] = (
+    "logits",
+    "probs",
+    "preds",
+    "val_logits",
+    "val_probs",
+    "band_occlusion",
+)
 
 
 def resolve_fold_workers(fold_workers: int | None = None) -> int:
@@ -56,87 +66,142 @@ def _init_torch_worker(torch_threads: int) -> None:
     os.environ["OPENBLAS_NUM_THREADS"] = nt
 
 
+def _slice_from_shared_memory(
+    payload: Mapping[str, Any],
+    *,
+    include_y_test: bool,
+) -> tuple[
+    np.ndarray,
+    np.ndarray,
+    np.ndarray | None,
+    np.ndarray | None,
+    np.ndarray,
+    np.ndarray | None,
+]:
+    """Attach read-only to shared ``X``/``y``, slice this fold, and close handles immediately."""
+    shm_x = SharedMemory(name=str(payload["shm_x_name"]))
+    shm_y = SharedMemory(name=str(payload["shm_y_name"]))
+    x_arr: np.ndarray | None = None
+    y_arr: np.ndarray | None = None
+    try:
+        x_arr = np.ndarray(payload["x_shape"], dtype=np.float32, buffer=shm_x.buf)
+        x_arr.setflags(write=False)
+        y_arr = np.ndarray(payload["y_shape"], dtype=np.int64, buffer=shm_y.buf)
+        y_arr.setflags(write=False)
+
+        fit_idx = payload["fit_idx"]
+        val_idx = payload["val_idx"]
+        te_idx = payload["te_idx"]
+        has_val = len(val_idx) > 0
+
+        X_fit = np.ascontiguousarray(x_arr[fit_idx], dtype=np.float32)
+        y_fit = np.ascontiguousarray(y_arr[fit_idx], dtype=np.int64)
+        X_val = np.ascontiguousarray(x_arr[val_idx], dtype=np.float32) if has_val else None
+        y_val = np.ascontiguousarray(y_arr[val_idx], dtype=np.int64) if has_val else None
+        X_test = np.ascontiguousarray(x_arr[te_idx], dtype=np.float32)
+        y_test = (
+            np.ascontiguousarray(y_arr[te_idx], dtype=np.int64) if include_y_test else None
+        )
+        return X_fit, y_fit, X_val, y_val, X_test, y_test
+    finally:
+        # Release ndarray buffer views before closing SharedMemory (avoids BufferError).
+        del x_arr
+        del y_arr
+        with suppress(BufferError):
+            shm_x.close()
+        with suppress(BufferError):
+            shm_y.close()
+
+
+def _compact_output(out: Mapping[str, Any]) -> dict[str, Any]:
+    """Strip unused large embeddings/train logits before returning over the IPC queue."""
+    return {k: out[k] for k in _COMPACT_OUT_KEYS if k in out}
+
+
 def _run_eegnet_fold_worker(payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    """Top-level picklable worker for a single ``CompactEEGNet`` CV fold."""
+    """Top-level picklable worker for a single ``CompactEEGNet`` CV fold via SharedMemory."""
     fold_i = int(payload["fold_i"])
     if payload.get("torch_threads") is not None:
         os.environ["OPENNEURO_TORCH_THREADS"] = str(int(payload["torch_threads"]))
-    out = fit_predict_eegnet_torch(
-        payload["X_fit"],
-        payload["y_fit"],
-        payload["X_val"],
-        payload["y_val"],
-        payload["X_test"],
-        n_classes=int(payload["n_classes"]),
-        seed=int(payload["seed"]),
+    X_fit, y_fit, X_val, y_val, X_test, _y_test = _slice_from_shared_memory(
+        payload, include_y_test=False
     )
-    return fold_i, out
+    kwargs: dict[str, Any] = {
+        "n_classes": int(payload["n_classes"]),
+        "seed": int(payload["seed"]),
+    }
+    if payload.get("max_epochs") is not None:
+        kwargs["max_epochs"] = int(payload["max_epochs"])
+    out = fit_predict_eegnet_torch(X_fit, y_fit, X_val, y_val, X_test, **kwargs)
+    return fold_i, _compact_output(out)
 
 
 def _run_speccnn_fold_worker(payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    """Top-level picklable worker for a single ``SpectrogramCNN`` CV fold."""
+    """Top-level picklable worker for a single ``SpectrogramCNN`` CV fold via SharedMemory."""
     fold_i = int(payload["fold_i"])
     if payload.get("torch_threads") is not None:
         os.environ["OPENNEURO_TORCH_THREADS"] = str(int(payload["torch_threads"]))
-    out = fit_predict_spec_cnn_with_occlusion(
-        payload["X_fit"],
-        payload["y_fit"],
-        payload["X_val"],
-        payload["y_val"],
-        payload["X_test"],
-        payload["y_test"],
-        n_classes=int(payload["n_classes"]),
-        freqs_hz=payload["freqs_hz"],
-        seed=int(payload["seed"]),
+    X_fit, y_fit, X_val, y_val, X_test, y_test = _slice_from_shared_memory(
+        payload, include_y_test=True
     )
-    return fold_i, out
+    kwargs: dict[str, Any] = {
+        "n_classes": int(payload["n_classes"]),
+        "freqs_hz": payload["freqs_hz"],
+        "seed": int(payload["seed"]),
+    }
+    if payload.get("max_epochs") is not None:
+        kwargs["max_epochs"] = int(payload["max_epochs"])
+    out = fit_predict_spec_cnn_with_occlusion(
+        X_fit, y_fit, X_val, y_val, X_test, y_test, **kwargs
+    )
+    return fold_i, _compact_output(out)
 
 
-def _build_fold_payload(
-    model_name: str,
-    *,
-    fold_i: int,
-    fit_idx: np.ndarray,
-    val_idx: np.ndarray,
-    te_idx: np.ndarray,
-    epoched: EpochedCohort,
-    features: Mapping[str, Any],
-    n_classes: int,
-    seed: int,
-    torch_threads: int,
-) -> dict[str, Any]:
-    """Slice only this fold's float32 arrays to minimize spawn/IPC pickle overhead."""
-    y = epoched.labels
-    has_val = len(val_idx) > 0
-    if model_name == "CompactEEGNet":
-        src = epoched.data_v
-        return {
-            "fold_i": int(fold_i),
-            "torch_threads": int(torch_threads),
-            "n_classes": int(n_classes),
-            "seed": int(seed + fold_i),
-            "X_fit": np.ascontiguousarray(src[fit_idx], dtype=np.float32),
-            "y_fit": np.ascontiguousarray(y[fit_idx], dtype=np.int64),
-            "X_val": np.ascontiguousarray(src[val_idx], dtype=np.float32) if has_val else None,
-            "y_val": np.ascontiguousarray(y[val_idx], dtype=np.int64) if has_val else None,
-            "X_test": np.ascontiguousarray(src[te_idx], dtype=np.float32),
-        }
-    if model_name == "SpectrogramCNN":
-        specs = features["specs"]
-        return {
-            "fold_i": int(fold_i),
-            "torch_threads": int(torch_threads),
-            "n_classes": int(n_classes),
-            "seed": int(seed + fold_i),
-            "X_fit": np.ascontiguousarray(specs[fit_idx], dtype=np.float32),
-            "y_fit": np.ascontiguousarray(y[fit_idx], dtype=np.int64),
-            "X_val": np.ascontiguousarray(specs[val_idx], dtype=np.float32) if has_val else None,
-            "y_val": np.ascontiguousarray(y[val_idx], dtype=np.int64) if has_val else None,
-            "X_test": np.ascontiguousarray(specs[te_idx], dtype=np.float32),
-            "y_test": np.ascontiguousarray(y[te_idx], dtype=np.int64),
-            "freqs_hz": np.ascontiguousarray(features["freqs_hz"], dtype=np.float64),
-        }
-    raise ValueError(f"Unsupported parallel torch model: {model_name!r}")
+def _create_shared_arrays(
+    x_src: np.ndarray,
+    y_src: np.ndarray,
+) -> tuple[SharedMemory, tuple[int, ...], SharedMemory, tuple[int, ...]]:
+    """Allocate one shared float32 ``X`` and one int64 ``y``, copying ``X`` in small chunks."""
+    x_shape = tuple(int(d) for d in x_src.shape)
+    y_shape = tuple(int(d) for d in y_src.shape)
+    x_nbytes = int(np.prod(x_shape)) * np.dtype(np.float32).itemsize
+    y_nbytes = int(np.prod(y_shape)) * np.dtype(np.int64).itemsize
+
+    shm_x: SharedMemory | None = None
+    shm_y: SharedMemory | None = None
+    x_buf: np.ndarray | None = None
+    y_buf: np.ndarray | None = None
+    try:
+        shm_x = SharedMemory(create=True, size=max(1, x_nbytes))
+        x_buf = np.ndarray(x_shape, dtype=np.float32, buffer=shm_x.buf)
+        chunk = 256
+        for start in range(0, x_shape[0], chunk):
+            x_buf[start : start + chunk] = x_src[start : start + chunk]
+        del x_buf
+        x_buf = None
+
+        shm_y = SharedMemory(create=True, size=max(1, y_nbytes))
+        y_buf = np.ndarray(y_shape, dtype=np.int64, buffer=shm_y.buf)
+        y_buf[:] = y_src
+        del y_buf
+        y_buf = None
+        return shm_x, x_shape, shm_y, y_shape
+    except BaseException:
+        del x_buf
+        del y_buf
+        for shm in (shm_x, shm_y):
+            if shm is not None:
+                _close_and_unlink(shm)
+        raise
+
+
+def _close_and_unlink(shm: SharedMemory) -> None:
+    """Safely close and unlink a ``SharedMemory`` segment across Windows and POSIX."""
+    try:
+        shm.close()
+    finally:
+        with suppress(FileNotFoundError):
+            shm.unlink()
 
 
 def run_torch_folds_parallel(
@@ -149,40 +214,59 @@ def run_torch_folds_parallel(
     seed: int,
     fold_workers: int,
     torch_threads: int | None = None,
+    max_epochs: int | None = None,
+    _shm_names_out: list[str] | None = None,
 ) -> dict[int, dict[str, Any]]:
-    """Run independent PyTorch CV folds concurrently with isolated per-fold RNG seeds."""
+    """Run independent PyTorch CV folds concurrently using zero-copy ``SharedMemory``."""
     if model_name not in TORCH_MODEL_NAMES:
         raise ValueError(f"Model {model_name!r} is not configured for process-parallel folds.")
     n_workers = max(1, min(int(fold_workers), len(runnable_folds)))
     per_worker_threads = resolve_worker_torch_threads(n_workers, torch_threads=torch_threads)
-    worker_fn = (
-        _run_eegnet_fold_worker if model_name == "CompactEEGNet" else _run_speccnn_fold_worker
-    )
+    if model_name == "CompactEEGNet":
+        x_src = epoched.data_v
+        worker_fn = _run_eegnet_fold_worker
+        freqs_hz = None
+    else:
+        x_src = features["specs"]
+        worker_fn = _run_speccnn_fold_worker
+        freqs_hz = np.ascontiguousarray(features["freqs_hz"], dtype=np.float64)
+
+    shm_x, x_shape, shm_y, y_shape = _create_shared_arrays(x_src, epoched.labels)
+    if _shm_names_out is not None:
+        _shm_names_out.extend([shm_x.name, shm_y.name])
 
     results: dict[int, dict[str, Any]] = {}
-    with ProcessPoolExecutor(
-        max_workers=n_workers,
-        initializer=_init_torch_worker,
-        initargs=(per_worker_threads,),
-    ) as executor:
-        futures = []
-        for fold_i, fit_idx, val_idx, te_idx in runnable_folds:
-            payload = _build_fold_payload(
-                model_name,
-                fold_i=fold_i,
-                fit_idx=fit_idx,
-                val_idx=val_idx,
-                te_idx=te_idx,
-                epoched=epoched,
-                features=features,
-                n_classes=n_classes,
-                seed=seed,
-                torch_threads=per_worker_threads,
-            )
-            futures.append(executor.submit(worker_fn, payload))
-        for fut in futures:
-            fold_i, out = fut.result()
-            results[int(fold_i)] = out
+    try:
+        with ProcessPoolExecutor(
+            max_workers=n_workers,
+            initializer=_init_torch_worker,
+            initargs=(per_worker_threads,),
+        ) as executor:
+            futures = []
+            for fold_i, fit_idx, val_idx, te_idx in runnable_folds:
+                payload: dict[str, Any] = {
+                    "fold_i": int(fold_i),
+                    "torch_threads": int(per_worker_threads),
+                    "n_classes": int(n_classes),
+                    "seed": int(seed + fold_i),
+                    "max_epochs": int(max_epochs) if max_epochs is not None else None,
+                    "shm_x_name": shm_x.name,
+                    "x_shape": x_shape,
+                    "shm_y_name": shm_y.name,
+                    "y_shape": y_shape,
+                    "fit_idx": np.ascontiguousarray(fit_idx, dtype=np.int64),
+                    "val_idx": np.ascontiguousarray(val_idx, dtype=np.int64),
+                    "te_idx": np.ascontiguousarray(te_idx, dtype=np.int64),
+                }
+                if freqs_hz is not None:
+                    payload["freqs_hz"] = freqs_hz
+                futures.append(executor.submit(worker_fn, payload))
+            for fut in futures:
+                fold_i, out = fut.result()
+                results[int(fold_i)] = out
+    finally:
+        _close_and_unlink(shm_x)
+        _close_and_unlink(shm_y)
     return results
 
 

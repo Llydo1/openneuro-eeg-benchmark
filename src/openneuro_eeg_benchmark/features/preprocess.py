@@ -283,8 +283,10 @@ def preprocess_and_epoch(
 
     n_kept = len(epochs)
     offset = float(epoch_offset_sec)
-    event_starts = epochs.events[:, 0].astype(np.float64) / sfreq + float(epochs.tmin) + offset
-    event_ends = epochs.events[:, 0].astype(np.float64) / sfreq + float(epochs.tmax) + offset
+    # Subtract raw_work.first_samp because MNE crop() shifts first_samp to the crop start.
+    rel_samples = epochs.events[:, 0].astype(np.float64) - float(raw_work.first_samp)
+    event_starts = rel_samples / sfreq + float(epochs.tmin) + offset
+    event_ends = rel_samples / sfreq + float(epochs.tmax) + offset
 
     subject_val = str(meta_dict.get("subject", "sub-unknown"))
     session_val = str(meta_dict.get("session", "ses-01"))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from multiprocessing.shared_memory import SharedMemory
 from pathlib import Path
 
 import mne
@@ -34,6 +35,7 @@ from openneuro_eeg_benchmark.eval.metrics import (
 )
 from openneuro_eeg_benchmark.eval.parallel import (
     resolve_fold_workers,
+    run_torch_folds_parallel,
     subset_ds004504_ad_vs_cn,
 )
 from openneuro_eeg_benchmark.eval.runner import _evaluate_cv_model
@@ -329,7 +331,31 @@ def test_separate_segment_temporal_filtering_zero_boundary_leakage() -> None:
     # Train segment MUST be bit-for-bit identical despite massive change in future test segment!
     np.testing.assert_allclose(tr_a.data_v, tr_b.data_v, atol=0.0, rtol=0.0)
     assert np.max(np.abs(te_a.data_v - te_b.data_v)) > 1e-6
-    assert float(te_a.starts[0]) >= float(raw_a.n_times / 128.0 * 0.6) - 1e-6
+    cut_sec = float(raw_a.n_times / 128.0 * 0.6)
+    assert float(te_a.starts[0]) == pytest.approx(cut_sec, abs=1e-6)
+    gap_sec = float(te_a.starts.min() - tr_a.ends.max())
+    assert 0.0 <= gap_sec < 4.0
+
+    # Verify crop + resample (1024 Hz -> 128 Hz, matching ds003969) does not double-offset.
+    raw_hi = _make_synthetic_raw(sfreq=1024.0, duration_sec=40.0, seed=19)
+    tr_hi, te_hi = filter_and_epoch_temporal_split(
+        raw_hi, train_frac=0.6, reject_ptp_uv=None, target_sfreq=128.0
+    )
+    assert tr_hi is not None and te_hi is not None
+    cut_hi = 40.0 * 0.6
+    assert float(te_hi.starts.min()) == pytest.approx(cut_hi, abs=1e-2)
+    assert 0.0 <= float(te_hi.starts.min() - tr_hi.ends.max()) < 4.0
+
+    # Verify cropped interval + epoch_offset_sec (matching ds006110) does not double-offset.
+    raw_crop = raw_a.copy().crop(tmin=10.0, tmax=20.0, include_tmax=False)
+    ep_crop = preprocess_and_epoch(
+        raw_crop,
+        reject_ptp_uv=None,
+        target_sfreq=128.0,
+        epoch_offset_sec=10.0,
+    )
+    assert ep_crop is not None
+    assert float(ep_crop.starts[0]) == pytest.approx(10.0, abs=1e-6)
 
 
 def test_helmert_log_cov_full_rank_spd_and_bandpower() -> None:
@@ -735,3 +761,76 @@ def test_subset_ds004504_ad_vs_cn_and_cli_args() -> None:
     )
     assert args.fold_workers == 5
     assert args.task_modes == ["ad_vs_cn"]
+
+
+def test_shared_memory_fold_workers_unlink_and_large_array(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPENNEURO_TORCH_THREADS", "4")
+    rng = np.random.default_rng(123)
+    n, c, t = 4000, 19, 512
+    n_subj = 20
+    subjects = np.array([f"sub-{i:02d}" for i in range(n_subj) for _ in range(n // n_subj)])
+    labels = np.array([i % 3 for i in range(n_subj) for _ in range(n // n_subj)], dtype=np.int64)
+    data_v = (rng.standard_normal((n, c, t)) * 1e-5).astype(np.float32)
+    starts = np.arange(n, dtype=np.float64) * 2.0
+
+    epoched = EpochedCohort(
+        dataset_id="ds004504",
+        task_mode="3class",
+        data_v=data_v,
+        sfreq=128.0,
+        starts=starts,
+        ends=starts + 4.0,
+        timestamps=starts,
+        labels=labels,
+        subjects=subjects,
+        sessions=np.full(n, "ses-01"),
+        blocks=np.full(n, "task-eyesclosed"),
+        recording_groups=np.array([f"{s}/ses-01/task-eyesclosed" for s in subjects]),
+        class_names={0: "AD", 1: "FTD", 2: "CN"},
+        qc_summary={},
+    )
+    folds = make_subject_group_cv(subjects, labels, n_splits=5, seed=42)
+    runnable = []
+    for fi, (tr_idx, te_idx) in enumerate(folds):
+        cut = int(len(tr_idx) * 0.8)
+        runnable.append((fi, tr_idx[:cut], tr_idx[cut:], te_idx))
+
+    shm_names: list[str] = []
+    par_results = run_torch_folds_parallel(
+        "CompactEEGNet",
+        runnable,
+        epoched,
+        {},
+        n_classes=3,
+        seed=42,
+        fold_workers=5,
+        torch_threads=4,
+        max_epochs=1,
+        _shm_names_out=shm_names,
+    )
+    assert len(par_results) == 5
+    assert len(shm_names) == 2
+    for name in shm_names:
+        with pytest.raises(FileNotFoundError):
+            SharedMemory(name=name)
+
+    # Confirm compact output keys (no large embeddings/train_logits sent over IPC pipe).
+    assert "train_embeddings" not in par_results[0]
+    assert "train_logits" not in par_results[0]
+
+    # Exact bit-for-bit match vs sequential fold 0 at identical thread count (threads=4).
+    fi0, fit0, val0, te0 = runnable[0]
+    seq0 = fit_predict_eegnet_torch(
+        data_v[fit0],
+        labels[fit0],
+        data_v[val0],
+        labels[val0],
+        data_v[te0],
+        n_classes=3,
+        seed=42 + fi0,
+        max_epochs=1,
+    )
+    np.testing.assert_array_equal(par_results[fi0]["preds"], seq0["preds"])
+    np.testing.assert_allclose(par_results[fi0]["logits"], seq0["logits"], atol=0.0, rtol=0.0)
