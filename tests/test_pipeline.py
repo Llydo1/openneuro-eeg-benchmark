@@ -1122,3 +1122,138 @@ def test_ds004504_checkpoint_save_reload_and_cli_flags(
     )
     assert args.checkpoint_dir == "my_ckpt"
     assert args.no_resume is True
+
+
+def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
+    from openneuro_eeg_benchmark.eval.plots import (
+        ABLATION_ORDER,
+        MODEL_ORDER,
+        generate_all_figures,
+    )
+
+    def _model_entry(bal: float, pooled: float = 0.2, macro: float = 0.25, wors: float = 0.4):
+        return {
+            "summary": {"balanced_accuracy": {"mean": bal, "std": 0.01, "n": 3}},
+            "per_seed": [
+                {
+                    "calibration_oof": {
+                        "pooled_ece": pooled,
+                        "subject_macro_ece": macro,
+                        "per_fold_temperature_scaling": {
+                            "frac_subjects_worsened_by_global_T": {"mean": wors}
+                        },
+                    }
+                }
+                for _ in range(3)
+            ],
+        }
+
+    def _ablations(base: float):
+        out = {}
+        for k in ABLATION_ORDER:
+            entry = {"BandPowerLogReg": {"balanced_accuracy": {"mean": base, "std": 0.01}}}
+            if k in ("full_1_45hz", "low_emg_1_30hz", "no_car_1_45hz"):
+                entry["LogCovTangentLogReg"] = {
+                    "balanced_accuracy": {"mean": base - 0.01, "std": 0.01}
+                }
+            out[k] = entry
+        return out
+
+    def _ood_suite(m_auc: float):
+        return {
+            "mahalanobis_ledoit_wolf": {"auroc": {"mean": m_auc, "std": 0.05}},
+            "knn_l2_raw": {"auroc": {"mean": m_auc - 0.03, "std": 0.05}},
+            "knn_l2_norm": {"auroc": {"mean": 0.45, "std": 0.05}},
+        }
+
+    prov = {"version": "0.1.0", "git_sha": "0123456789abcdef"}
+    d45 = {
+        "seeds": [42, 123, 2026],
+        "eeg_leakguard_provenance": prov,
+        "tasks": {
+            "3class": {
+                "qc_summary": {"n_recordings_kept": 88, "n_epochs_kept": 1000},
+                "protocols": {
+                    "random_epoch": {m: _model_entry(0.88) for m in MODEL_ORDER},
+                    "groupkfold_5": {m: _model_entry(0.52) for m in MODEL_ORDER},
+                },
+                "ablations": _ablations(0.52),
+            },
+            "ad_vs_cn": {
+                "qc_summary": {"n_recordings_kept": 65, "n_epochs_kept": 700},
+                "protocols": {
+                    "random_epoch": {m: _model_entry(0.94) for m in MODEL_ORDER},
+                    "groupkfold_5": {m: _model_entry(0.76, 0.12, 0.16, 0.55) for m in MODEL_ORDER},
+                },
+                "ablations": _ablations(0.76),
+            },
+        },
+    }
+    curve = [
+        {
+            "guard_band": float(gb),
+            "n_violating_pairs": gb * 10,
+            "n_surviving_eval_windows": 500 - gb * 5,
+            "surviving_accuracy": 0.80 - gb * 0.0002,
+        }
+        for gb in (0, 2, 5, 10, 20, 30)
+    ]
+    d39 = {
+        "seeds": [42, 123, 2026],
+        "eeg_leakguard_provenance": prov,
+        "qc_summary": {"n_recordings_kept": 32, "n_epochs_kept": 400},
+        "leakage_gap_subject_cluster_ci": {"BandPowerLogReg": {"n_subjects": 16}},
+        "protocols": {
+            "random_epoch": {m: _model_entry(0.82) for m in MODEL_ORDER},
+            "groupkfold_5": {m: _model_entry(0.50) for m in MODEL_ORDER},
+        },
+        "within_subject_temporal": {"audit": {"guard_band_curve": curve}},
+        "within_subject_temporal_naive_comparison": {"audit": {"guard_band_curve": curve}},
+        "participant_group_breakdown": {
+            "htr": {"n_subjects": 10, "n_epochs": 250, "subject_acc_mean": 0.48,
+                    "subject_acc_std": 0.12},
+            "ctr": {"n_subjects": 6, "n_epochs": 150, "subject_acc_mean": 0.54,
+                    "subject_acc_std": 0.10},
+        },
+        "order_effect_control_first_session": {
+            "meditation": {"n_subjects": 8, "n_epochs": 200, "subject_acc_mean": 0.52,
+                           "subject_acc_std": 0.11},
+            "thinking": {"n_subjects": 8, "n_epochs": 200, "subject_acc_mean": 0.46,
+                         "subject_acc_std": 0.14},
+        },
+    }
+    d61 = {
+        "qc_summary": {"n_recordings_kept": 92, "n_epochs_kept": 600},
+        "same_hardware_clinical_ood_ds004504": {"log_bandpower": _ood_suite(0.56)},
+        "same_hardware_cognitive_context_ood_ds006110": {
+            "n_id_subjects": 11,
+            "targets": {
+                "video_ses01_eyes_open": {"log_bandpower": _ood_suite(0.89)},
+                "resting_state_ses02_psilocybin": {"log_bandpower": _ood_suite(0.80)},
+                "first_music_ses01": {"log_bandpower": _ood_suite(0.50)},
+                "guided_meditation_ses01": {"log_bandpower": _ood_suite(0.50)},
+            },
+        },
+        "cross_dataset_hardware_shift_control": {
+            "ds004504_id_vs_ds003969_ood": {"log_bandpower": _ood_suite(0.86)},
+            "ds004504_id_vs_ds006110_ood": {"log_bandpower": _ood_suite(0.68)},
+        },
+    }
+
+    rdir = tmp_path / "results"
+    odir = tmp_path / "assets"
+    rdir.mkdir()
+    (rdir / "ds004504_benchmark.json").write_text(json.dumps(d45), encoding="utf-8")
+    (rdir / "ds003969_benchmark.json").write_text(json.dumps(d39), encoding="utf-8")
+    (rdir / "ds006110_ood_benchmark.json").write_text(json.dumps(d61), encoding="utf-8")
+
+    outputs = generate_all_figures(rdir, odir, dpi=100)
+    for key in ("benchmark_overview", "ds003969_temporal_guard_band"):
+        assert outputs[key].is_file()
+        assert outputs[key].stat().st_size > 10_000
+
+    args = build_parser().parse_args(
+        ["plot-results", "--results-dir", str(rdir), "--output-dir", str(odir), "--dpi", "150"]
+    )
+    assert args.command == "plot-results"
+    assert args.dpi == 150

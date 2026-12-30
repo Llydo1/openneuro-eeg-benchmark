@@ -7,6 +7,7 @@ import json
 from collections.abc import Sequence
 
 from openneuro_eeg_benchmark.data.downloader import OPENNEURO_DATASETS, download_openneuro_dataset
+from openneuro_eeg_benchmark.eval.plots import generate_all_figures
 from openneuro_eeg_benchmark.eval.runner import (
     DEFAULT_SEEDS,
     run_all_benchmarks,
@@ -99,6 +100,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_all.add_argument("--no-ablation", action="store_true")
     p_all.add_argument("--no-dl", action="store_true")
 
+    p_plot = sub.add_parser(
+        "plot-results",
+        help="Generate publication figures from saved benchmark JSON files.",
+    )
+    p_plot.add_argument("--results-dir", default="results", help="Directory with benchmark JSONs.")
+    p_plot.add_argument("--output-dir", default="docs/assets", help="Output directory for PNGs.")
+    p_plot.add_argument("--dpi", type=int, default=300, help="Output DPI (default: 300).")
+
     return parser
 
 
@@ -179,6 +188,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             fold_workers=args.fold_workers,
         )
         _print_summary("run-all", {"completed_datasets": ["ds004504", "ds003969", "ds006110"]})
+        return 0
+
+    if args.command == "plot-results":
+        paths = generate_all_figures(args.results_dir, args.output_dir, dpi=args.dpi)
+        _print_summary("plot-results", {k: str(v) for k, v in paths.items()})
         return 0
 
     parser.error(f"Unhandled command: {args.command}")
