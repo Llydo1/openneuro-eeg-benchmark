@@ -481,6 +481,81 @@ def _train_torch_classifier(
     }
 
 
+_NORM_CHUNK_SIZE = 1024
+
+
+def _chunked_channel_mean_std(
+    arr: np.ndarray,
+    axes: tuple[int, ...],
+    *,
+    chunk_size: int = _NORM_CHUNK_SIZE,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Two-pass chunked per-channel mean/std in float64 without upcasting the full array."""
+    n = int(arr.shape[0])
+    step = max(1, int(chunk_size))
+    out_shape = tuple(1 if i in axes else int(d) for i, d in enumerate(arr.shape))
+    ch_sum = np.zeros(out_shape, dtype=np.float64)
+    count = 0
+    for start in range(0, n, step):
+        chunk = np.asarray(arr[start : start + step], dtype=np.float64)
+        ch_sum += chunk.sum(axis=axes, keepdims=True)
+        count += int(chunk.shape[0])
+    elems_per_channel = count * int(
+        np.prod([arr.shape[ax] for ax in axes if ax != 0], dtype=np.int64)
+    )
+    mean = ch_sum / max(elems_per_channel, 1)
+
+    ch_sq = np.zeros(out_shape, dtype=np.float64)
+    for start in range(0, n, step):
+        chunk = np.asarray(arr[start : start + step], dtype=np.float64)
+        diff = chunk - mean
+        ch_sq += np.square(diff).sum(axis=axes, keepdims=True)
+    std = np.maximum(np.sqrt(ch_sq / max(elems_per_channel, 1)), 1e-12)
+    return mean, std
+
+
+def _normalize_to_float32(
+    arr: np.ndarray,
+    mean: np.ndarray,
+    std: np.ndarray,
+    *,
+    add_singleton_axis: bool = False,
+    inplace: bool = False,
+    chunk_size: int = _NORM_CHUNK_SIZE,
+) -> np.ndarray:
+    """Normalize ``arr`` in float64 chunks into float32 (optionally in-place if owned)."""
+    n = int(arr.shape[0])
+    step = max(1, int(chunk_size))
+    can_inplace = (
+        inplace
+        and arr.dtype == np.float32
+        and arr.flags.writeable
+        and arr.flags.c_contiguous
+    )
+    if can_inplace:
+        for start in range(0, n, step):
+            end = min(start + step, n)
+            chunk = np.asarray(arr[start:end], dtype=np.float64)
+            arr[start:end] = ((chunk - mean) / std).astype(np.float32)
+        return arr[:, None, :, :] if add_singleton_axis else arr
+
+    out_shape = (
+        (n, 1, int(arr.shape[1]), int(arr.shape[2]))
+        if add_singleton_axis
+        else tuple(int(d) for d in arr.shape)
+    )
+    out = np.empty(out_shape, dtype=np.float32)
+    for start in range(0, n, step):
+        end = min(start + step, n)
+        chunk = np.asarray(arr[start:end], dtype=np.float64)
+        normed = ((chunk - mean) / std).astype(np.float32)
+        if add_singleton_axis:
+            out[start:end, 0] = normed
+        else:
+            out[start:end] = normed
+    return out
+
+
 def fit_predict_eegnet_torch(
     epochs_train: np.ndarray,
     y_train: np.ndarray,
@@ -494,20 +569,23 @@ def fit_predict_eegnet_torch(
     batch_size: int = 256,
     lr: float = 2e-3,
     patience: int = 4,
+    inplace: bool = False,
 ) -> dict[str, Any]:
     """Train compact PyTorch EEGNet (Lawhern et al., 2018) with train-fold normalization."""
-    tr = np.asarray(epochs_train, dtype=np.float64)
-    te = np.asarray(epochs_test, dtype=np.float64)
-    if tr.ndim != 3 or te.ndim != 3:
+    if epochs_train.ndim != 3 or epochs_test.ndim != 3:
         raise ValueError("Expected epochs arrays of shape (N, C, T).")
 
-    mean = tr.mean(axis=(0, 2), keepdims=True)
-    std = np.maximum(tr.std(axis=(0, 2), keepdims=True), 1e-12)
-
-    X_tr = ((tr - mean) / std)[:, None, :, :].astype(np.float32)
-    X_te = ((te - mean) / std)[:, None, :, :].astype(np.float32)
+    mean, std = _chunked_channel_mean_std(epochs_train, axes=(0, 2))
+    X_tr = _normalize_to_float32(
+        epochs_train, mean, std, add_singleton_axis=True, inplace=inplace
+    )
+    X_te = _normalize_to_float32(
+        epochs_test, mean, std, add_singleton_axis=True, inplace=inplace
+    )
     X_va = (
-        ((np.asarray(epochs_val, dtype=np.float64) - mean) / std)[:, None, :, :].astype(np.float32)
+        _normalize_to_float32(
+            epochs_val, mean, std, add_singleton_axis=True, inplace=inplace
+        )
         if epochs_val is not None and len(epochs_val) > 0
         else None
     )
@@ -516,7 +594,7 @@ def fit_predict_eegnet_torch(
     torch.manual_seed(int(seed))
     np.random.seed(int(seed))
 
-    n_channels, n_samples = tr.shape[1], tr.shape[2]
+    n_channels, n_samples = int(epochs_train.shape[1]), int(epochs_train.shape[2])
     model = CompactEEGNet(n_channels=n_channels, n_samples=n_samples, n_classes=int(n_classes))
     out = _train_torch_classifier(
         model,
@@ -641,20 +719,17 @@ def fit_predict_spec_cnn_with_occlusion(
     batch_size: int = 256,
     lr: float = 2e-3,
     patience: int = 4,
+    inplace: bool = False,
 ) -> dict[str, Any]:
     """Train compact 2D Spectrogram CNN (fit-on-train-only) + exact frequency-band occlusion."""
-    tr = np.asarray(spec_train, dtype=np.float64)
-    te = np.asarray(spec_test, dtype=np.float64)
-    if tr.ndim != 4 or te.ndim != 4:
+    if spec_train.ndim != 4 or spec_test.ndim != 4:
         raise ValueError("Expected spectrogram arrays of shape (N, C, H, W).")
 
-    mean = tr.mean(axis=(0, 2, 3), keepdims=True)
-    std = np.maximum(tr.std(axis=(0, 2, 3), keepdims=True), 1e-12)
-
-    X_tr = ((tr - mean) / std).astype(np.float32)
-    X_te = ((te - mean) / std).astype(np.float32)
+    mean, std = _chunked_channel_mean_std(spec_train, axes=(0, 2, 3))
+    X_tr = _normalize_to_float32(spec_train, mean, std, inplace=inplace)
+    X_te = _normalize_to_float32(spec_test, mean, std, inplace=inplace)
     X_va = (
-        ((np.asarray(spec_val, dtype=np.float64) - mean) / std).astype(np.float32)
+        _normalize_to_float32(spec_val, mean, std, inplace=inplace)
         if spec_val is not None and len(spec_val) > 0
         else None
     )
@@ -663,7 +738,7 @@ def fit_predict_spec_cnn_with_occlusion(
     torch.manual_seed(int(seed))
     np.random.seed(int(seed))
 
-    model = SpectrogramCNN(in_channels=int(tr.shape[1]), n_classes=int(n_classes))
+    model = SpectrogramCNN(in_channels=int(spec_train.shape[1]), n_classes=int(n_classes))
     out = _train_torch_classifier(
         model,
         X_tr,

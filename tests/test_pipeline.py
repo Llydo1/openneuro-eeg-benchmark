@@ -51,6 +51,8 @@ from openneuro_eeg_benchmark.features.preprocess import (
     preprocess_and_epoch,
 )
 from openneuro_eeg_benchmark.models.baselines import (
+    _chunked_channel_mean_std,
+    _normalize_to_float32,
     fit_predict_eegnet_torch,
     fit_predict_logreg,
     fit_predict_spec_cnn_with_occlusion,
@@ -862,3 +864,38 @@ def test_chunked_spectral_features_match_unchunked() -> None:
     spec_chunk, f_chunk = extract_spectrograms(epochs, sfreq=128.0, h_freq=45.0, chunk_size=4)
     np.testing.assert_allclose(spec_chunk, spec_full, atol=1e-12, rtol=0.0)
     np.testing.assert_allclose(f_chunk, f_full, atol=1e-12, rtol=0.0)
+
+
+def test_chunked_float32_channel_normalization() -> None:
+    rng = np.random.default_rng(7)
+    # Include a large DC offset to verify two-pass float64 precision.
+    x3 = (rng.standard_normal((17, 19, 128)) + 1e3).astype(np.float32)
+    x3_ref = x3.astype(np.float64)
+    ref_mean = x3_ref.mean(axis=(0, 2), keepdims=True)
+    ref_std = np.maximum(x3_ref.std(axis=(0, 2), keepdims=True), 1e-12)
+    ref_norm = ((x3_ref - ref_mean) / ref_std)[:, None, :, :].astype(np.float32)
+
+    mean, std = _chunked_channel_mean_std(x3, axes=(0, 2), chunk_size=5)
+    np.testing.assert_allclose(mean, ref_mean, atol=1e-12, rtol=1e-12)
+    np.testing.assert_allclose(std, ref_std, atol=1e-12, rtol=1e-12)
+
+    out_copy = _normalize_to_float32(x3, mean, std, add_singleton_axis=True, chunk_size=5)
+    np.testing.assert_allclose(out_copy, ref_norm, atol=1e-6, rtol=0.0)
+    assert out_copy.dtype == np.float32 and out_copy.flags.c_contiguous
+
+    x3_owned = x3.copy()
+    out_ip = _normalize_to_float32(
+        x3_owned, mean, std, add_singleton_axis=True, inplace=True, chunk_size=5
+    )
+    np.testing.assert_array_equal(out_ip, out_copy)
+    assert out_ip.dtype == np.float32 and out_ip.flags.c_contiguous
+
+    x4 = rng.standard_normal((13, 3, 32, 32)).astype(np.float32)
+    x4_ref = x4.astype(np.float64)
+    ref4_mean = x4_ref.mean(axis=(0, 2, 3), keepdims=True)
+    ref4_std = np.maximum(x4_ref.std(axis=(0, 2, 3), keepdims=True), 1e-12)
+    ref4_norm = ((x4_ref - ref4_mean) / ref4_std).astype(np.float32)
+
+    m4, s4 = _chunked_channel_mean_std(x4, axes=(0, 2, 3), chunk_size=4)
+    out4 = _normalize_to_float32(x4.copy(), m4, s4, inplace=True, chunk_size=4)
+    np.testing.assert_allclose(out4, ref4_norm, atol=1e-6, rtol=0.0)

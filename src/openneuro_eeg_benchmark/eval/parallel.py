@@ -129,6 +129,7 @@ def _run_eegnet_fold_worker(payload: dict[str, Any]) -> tuple[int, dict[str, Any
     kwargs: dict[str, Any] = {
         "n_classes": int(payload["n_classes"]),
         "seed": int(payload["seed"]),
+        "inplace": True,
     }
     if payload.get("max_epochs") is not None:
         kwargs["max_epochs"] = int(payload["max_epochs"])
@@ -148,6 +149,7 @@ def _run_speccnn_fold_worker(payload: dict[str, Any]) -> tuple[int, dict[str, An
         "n_classes": int(payload["n_classes"]),
         "freqs_hz": payload["freqs_hz"],
         "seed": int(payload["seed"]),
+        "inplace": True,
     }
     if payload.get("max_epochs") is not None:
         kwargs["max_epochs"] = int(payload["max_epochs"])
