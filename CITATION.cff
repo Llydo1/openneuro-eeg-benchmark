@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark results, please cite it using the metadata below."
+title: "openneuro-eeg-benchmark"
+type: software
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/Llydo1/openneuro-eeg-benchmark"
+authors:
+  - family-names: "Ngô"
+    given-names: "Trần Anh Quân"
+    affiliation: "FPT University Ho Chi Minh City"
+abstract: >-
+  Reproducible benchmark evaluating data leakage inflation, temporal guard-band
+  behavior, subject-macro calibration drift, EMG/reference shortcut reliance,
+  and same-hardware versus cross-dataset out-of-distribution detection on three
+  public CC0 OpenNeuro human EEG datasets (ds004504, ds003969, and ds006110)
+  using eeg-leakguard as the auditing backend.
+keywords:
+  - eeg
+  - openneuro
+  - data-leakage
+  - calibration
+  - out-of-distribution
+  - reproducibility

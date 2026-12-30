@@ -1,0 +1,3547 @@
+{
+  "plan": {
+    "ds004504": {
+      "n_subjects": 88,
+      "n_files": 269,
+      "total_mb": 2698.8,
+      "subjects": [
+        "sub-001",
+        "sub-002",
+        "sub-003",
+        "sub-004",
+        "sub-005",
+        "sub-006",
+        "sub-007",
+        "sub-008",
+        "sub-009",
+        "sub-010",
+        "sub-011",
+        "sub-012",
+        "sub-013",
+        "sub-014",
+        "sub-015",
+        "sub-016",
+        "sub-017",
+        "sub-018",
+        "sub-019",
+        "sub-020",
+        "sub-021",
+        "sub-022",
+        "sub-023",
+        "sub-024",
+        "sub-025",
+        "sub-026",
+        "sub-027",
+        "sub-028",
+        "sub-029",
+        "sub-030",
+        "sub-031",
+        "sub-032",
+        "sub-033",
+        "sub-034",
+        "sub-035",
+        "sub-036",
+        "sub-037",
+        "sub-038",
+        "sub-039",
+        "sub-040",
+        "sub-041",
+        "sub-042",
+        "sub-043",
+        "sub-044",
+        "sub-045",
+        "sub-046",
+        "sub-047",
+        "sub-048",
+        "sub-049",
+        "sub-050",
+        "sub-051",
+        "sub-052",
+        "sub-053",
+        "sub-054",
+        "sub-055",
+        "sub-056",
+        "sub-057",
+        "sub-058",
+        "sub-059",
+        "sub-060",
+        "sub-061",
+        "sub-062",
+        "sub-063",
+        "sub-064",
+        "sub-065",
+        "sub-066",
+        "sub-067",
+        "sub-068",
+        "sub-069",
+        "sub-070",
+        "sub-071",
+        "sub-072",
+        "sub-073",
+        "sub-074",
+        "sub-075",
+        "sub-076",
+        "sub-077",
+        "sub-078",
+        "sub-079",
+        "sub-080",
+        "sub-081",
+        "sub-082",
+        "sub-083",
+        "sub-084",
+        "sub-085",
+        "sub-086",
+        "sub-087",
+        "sub-088"
+      ]
+    },
+    "ds003969": {
+      "n_subjects": 16,
+      "n_files": 65,
+      "total_mb": 2935.08,
+      "subjects": [
+        "sub-001",
+        "sub-002",
+        "sub-003",
+        "sub-004",
+        "sub-005",
+        "sub-006",
+        "sub-007",
+        "sub-008",
+        "sub-009",
+        "sub-010",
+        "sub-025",
+        "sub-027",
+        "sub-028",
+        "sub-030",
+        "sub-033",
+        "sub-034"
+      ]
+    },
+    "ds006110": {
+      "n_subjects": 12,
+      "n_files": 133,
+      "total_mb": 1402.61,
+      "subjects": [
+        "sub-PC001",
+        "sub-PC002",
+        "sub-PC003",
+        "sub-PC004",
+        "sub-PC005",
+        "sub-PC006",
+        "sub-PC007",
+        "sub-PC008",
+        "sub-PC009",
+        "sub-PC010",
+        "sub-PC011",
+        "sub-PC012"
+      ]
+    }
+  },
+  "total_files": 567,
+  "total_bytes": 9813305666,
+  "files": [
+    {
+      "key": "ds003969/CHANGES",
+      "size_bytes": 84,
+      "sha256": "db8d2a172cfc26ca26f2ac82008ce7bc00e42583f5d62d0b1098f73e0b365265",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/README",
+      "size_bytes": 1087,
+      "sha256": "7d0bc2aacb155a3d37670d29ba12f7347c264e91bc397be306d21bad05db299d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/dataset_description.json",
+      "size_bytes": 352,
+      "sha256": "0e1c7166c48a8b89ef5dba6f87adc0c867230d21df497ab5ab37a5e93990b814",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/participants.json",
+      "size_bytes": 1302,
+      "sha256": "cb41bba3472bf227b1522efe835b79a54d34fa1d213353b0d58a8be357ab6add",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/participants.tsv",
+      "size_bytes": 7067,
+      "sha256": "cb8622787ada3672796b7534db5ffa6a8c1a4d3bfbb310a51ddd135b9a13958d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-med1breath_eeg.bdf",
+      "size_bytes": 148951296,
+      "sha256": "589e933c3c231bc03dd208c7c1ff6214aa2b1238767c58ccd82f1af3743c8bcc",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "7f85f3dc2393f0ce5e23015ab295082f19c029b2cace681b7a899691966a7f90",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-think1_eeg.bdf",
+      "size_bytes": 148951296,
+      "sha256": "a48acab85fdc760379c61782258fa8496ea2386b9f3c9bbd108e762c2d0fe171",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-001/eeg/sub-001_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "7f85f3dc2393f0ce5e23015ab295082f19c029b2cace681b7a899691966a7f90",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-med1breath_eeg.bdf",
+      "size_bytes": 148951296,
+      "sha256": "c2fff4b31bfed1c08c462f8cd630c65b02f1ab58031e8c53bf3120924de72fd5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "7f85f3dc2393f0ce5e23015ab295082f19c029b2cace681b7a899691966a7f90",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-think1_eeg.bdf",
+      "size_bytes": 155586816,
+      "sha256": "7f62d0789c877f63da918e36c75933e2565be109d12eeab613a0940678fef322",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-002/eeg/sub-002_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "f20dcd54f82a53163984c1daa1a27ad7157bbe2ff53054d40866d9d067cdabe2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-med1breath_eeg.bdf",
+      "size_bytes": 135021056,
+      "sha256": "dffe3ec11050e856364f7ca88ad1dae91aa95c0d0205fe585c5e1fd01342d36e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "9565c393ec20a244c2132a878cc402a3966c66fb542d7d2df9bc84fa2885aef5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-think1_eeg.bdf",
+      "size_bytes": 136142336,
+      "sha256": "6d0cf7cc1c50ec23e4a3d1575dd56c01c0d66fe82b3cab9e1c0fb23f5a322196",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-003/eeg/sub-003_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "899bd1262c05aae06390c6bc248d356af7362927511529466b4a810dabd2ce69",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-med1breath_eeg.bdf",
+      "size_bytes": 151408896,
+      "sha256": "4cd6ef35728648e3a885cbf9878ebcca3af31b6714aca8ed466a2c4f62395fac",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "f6462c5335642626e7e01a8d1c7535605d339a605a3ae59f09f21698f083c04e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-think1_eeg.bdf",
+      "size_bytes": 296898816,
+      "sha256": "955a68fa0d55d2632129003a9d089dc284dfdf9a3bb8066d13969b4324e72fb6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-004/eeg/sub-004_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "539a0f30b3237a0dae85eb8d993ac4da47f39cb3ad189b070a7e756bd7eae96e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-med1breath_eeg.bdf",
+      "size_bytes": 147968256,
+      "sha256": "39d504ad5866ec8530f32fdae602eb1d8d14d9afa002851c05cf7bb9a728be15",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "a59fc488591819c2ab63d5179229ae337b4803e2dc35817283166c35325d0354",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-think1_eeg.bdf",
+      "size_bytes": 149688576,
+      "sha256": "974868606a8a2b0bcdb9ae7c106f757639b586c8b5d1322b2361020ce1e13a64",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-005/eeg/sub-005_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "36546b68f320c490bcc4a2162f717f9a232dcbce716c16f7630acc1b09a86d82",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-med1breath_eeg.bdf",
+      "size_bytes": 163942656,
+      "sha256": "ed8201cd9abf3fa5607f9e0a78bddd2dfbddcaf43f87134bbbe78d490f2023f5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "6af8f49a398bf0a6d53c90aa0e5ddba714068856ffcb96efc1a9b0f970c8bebf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-think1_eeg.bdf",
+      "size_bytes": 148214016,
+      "sha256": "5be514eb0aebe3dfaa99d144e8e5e1a067eea32092cfdba3a3674846dd6368c8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-006/eeg/sub-006_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "f1e2d01dd1d15a53d29820003c4203a099bb146234fcb5b905c8e949d96d3885",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-med1breath_eeg.bdf",
+      "size_bytes": 150671616,
+      "sha256": "c0e40606de72b459168891bf6debdd52cbe0d9b57cb8192bbc37c0696ea3e4f8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "b3871fd08448836bb1e83eec042746d75e13d44d7eaa8e75e13e1a1ee4775ef9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-think1_eeg.bdf",
+      "size_bytes": 149934336,
+      "sha256": "550235e39acea50f7b324f9951961fd0551002dee2b7a53606f2fa27079ac5d8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-007/eeg/sub-007_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "ee30494d34c22050b333d119e8d714a54f7e80452326478a8bb73315ec4a8c08",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-med1breath_eeg.bdf",
+      "size_bytes": 147968256,
+      "sha256": "7f287f670748d09c98592cae5b83b7dd688e3f7fb57baf273124daeaf3919806",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "a59fc488591819c2ab63d5179229ae337b4803e2dc35817283166c35325d0354",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-think1_eeg.bdf",
+      "size_bytes": 148705536,
+      "sha256": "05c134c92801aeebf7a3da4fcb046f5c19692f2bc1532f3290680e550c44d19f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-008/eeg/sub-008_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "d08b8d8736e7af969967f322208b12218bd06f87598bb4040fcbb7a10f53dd6c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-med1breath_eeg.bdf",
+      "size_bytes": 135469568,
+      "sha256": "2907d36f476230810f47fefd877cdcf995344a1513d58b4476053642cb07c2cb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "142f2ccf10127eee93b8eba7e19767afb1d915807f02c8134ba8b2eeddd30c1d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-think1_eeg.bdf",
+      "size_bytes": 137039360,
+      "sha256": "0ae27c71251bd91ce458670fa31955470d28faa7569d6c5a6cd54006c8831dbc",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-009/eeg/sub-009_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "5913c90f42a1977763420c38ebfb372aa168094b8d3d9d35aafb256c9921615d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-med1breath_eeg.bdf",
+      "size_bytes": 140627456,
+      "sha256": "76bc2d362857b150fc9c4bf9ad4e4aadca7546e4717a0f336f89e79e9cb495f3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "1232f044732465d6bd75ab40aaa47d8202d434c4b4d87f689eaf1104310d58f5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-think1_eeg.bdf",
+      "size_bytes": 135469568,
+      "sha256": "b9b4d2da2750d407177a9de9adeb3b658f74ed36a58f3c42b98973f4edf7862e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-010/eeg/sub-010_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "142f2ccf10127eee93b8eba7e19767afb1d915807f02c8134ba8b2eeddd30c1d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-med1breath_eeg.bdf",
+      "size_bytes": 148951296,
+      "sha256": "6490946f89fe8c2ed85cdd95cba4507774b0feb8758c5b56f05ea51d61621f3c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "7f85f3dc2393f0ce5e23015ab295082f19c029b2cace681b7a899691966a7f90",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-think1_eeg.bdf",
+      "size_bytes": 150917376,
+      "sha256": "f76c9daaf79fd27fdf09991a574adc408a9fb120dd0197ab6e57a16befd133c9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-025/eeg/sub-025_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "fb2f3f6a03a6c4ba0ff64051db9edf1f9f655809996d0d7607e42a5e15ceb66a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-med1breath_eeg.bdf",
+      "size_bytes": 149934336,
+      "sha256": "3b9f8d0565bb0873f08fe6746493f64d0904f9cfa0406f392275b2aa9870a338",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "ee30494d34c22050b333d119e8d714a54f7e80452326478a8bb73315ec4a8c08",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-think1_eeg.bdf",
+      "size_bytes": 147722496,
+      "sha256": "638a8587dbc88be57a30ea4ba8b895aca46d8a8e48067e8ce3e2edee31c99f3c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-027/eeg/sub-027_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "9e1ae1145574750dfe591e68c174383d0c8de9f3f05c3e1218a42c0d256b0e8b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-med1breath_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-med1breath_eeg.bdf",
+      "size_bytes": 148951296,
+      "sha256": "5f4ff4f879640ff343eeb7240bd27ed775ce980c0985dfccee842fae8b1bc690",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-med1breath_eeg.json",
+      "size_bytes": 612,
+      "sha256": "7f85f3dc2393f0ce5e23015ab295082f19c029b2cace681b7a899691966a7f90",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-think1_channels.tsv",
+      "size_bytes": 1152,
+      "sha256": "2ff571acb0e9f9fe82027fb00bcf3927ff9f6794eeaa978ff4b9580a3b7907be",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-think1_eeg.bdf",
+      "size_bytes": 162713856,
+      "sha256": "85987fcb798e12cc93c69599b349ef0ad404cd145cedbbf40b2cbabfe6f310f5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-028/eeg/sub-028_task-think1_eeg.json",
+      "size_bytes": 612,
+      "sha256": "37b79d039ca7f425a3c3fa418711bf4579467ffe4a79c9af85549152cfb6ac2f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-med1breath_eeg.bdf",
+      "size_bytes": 141972992,
+      "sha256": "2af25b90abac5fc9f0404a9b2d8c5b062ad8b82e76197887394dcc4eab2365df",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "8fe7085ef6261d8e4bb55ad0cbc1baba047058a5f8e33e2bfa74c937617f69ea",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-think1_eeg.bdf",
+      "size_bytes": 134796800,
+      "sha256": "5de8d4eaab49df84d89998fef6592fb830e733af2198547c6bb50874cdc57dc0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-030/eeg/sub-030_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "2a521e03610741fbca5228054102893a460746416672b16acef282f8ed7f9a52",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-med1breath_eeg.bdf",
+      "size_bytes": 135693824,
+      "sha256": "78ac10bb5f15c76f6a4f761911f564ab1c08f759e2e3ec3d8b0d89e3354e926e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "220d56fadcc4382db526bacb4404d29e279163f940025956461019c6892d9170",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-think1_eeg.bdf",
+      "size_bytes": 135918080,
+      "sha256": "115c7dcdfdc1a979d0a5b1fe30a56a1a2c7b4cdd7a27c9415fc03524a57281ad",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-033/eeg/sub-033_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "7a89b122ba9f2ee79f258ad14c273189dd3ab635299cba0c0e52a1baf53e7f1a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-med1breath_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-med1breath_eeg.bdf",
+      "size_bytes": 137263616,
+      "sha256": "ec5330b5e0550e47a9c3fc3fbbb48f9bab79bfb30f0c010c891d4c7e8faef7f6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-med1breath_eeg.json",
+      "size_bytes": 611,
+      "sha256": "8f66a491ed613124296ccd80febc6657a96e93e9a36e8a74984c665d84db4aeb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-think1_channels.tsv",
+      "size_bytes": 1056,
+      "sha256": "9c7617000a8b3c3cc9737f1877cc19e126da7e636dc1dff55addbffffa8a28f1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-think1_eeg.bdf",
+      "size_bytes": 135469568,
+      "sha256": "74c330a7a77bcaab21c44f159ef35a25fa44c27d9fdf051736489c8122a6e54e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds003969/sub-034/eeg/sub-034_task-think1_eeg.json",
+      "size_bytes": 611,
+      "sha256": "142f2ccf10127eee93b8eba7e19767afb1d915807f02c8134ba8b2eeddd30c1d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/CHANGES",
+      "size_bytes": 500,
+      "sha256": "c8dede802008619762fb5c3d5c5f706774b21eb2f6d2182e23b26cd61d1d01a0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/README",
+      "size_bytes": 4168,
+      "sha256": "a551f7e4844f09515499da342605cbdc8aff86a627057048da95748ea6d3b48a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/dataset_description.json",
+      "size_bytes": 2852,
+      "sha256": "5e9b3a8be6b0d682825815b0eeda1ef8ffcf6653a8ca9919285fb349d8231632",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/participants.json",
+      "size_bytes": 613,
+      "sha256": "e479ba99b89ca756d8894ec14665780eada7c0e831ca2422699439d9ae98740c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/participants.tsv",
+      "size_bytes": 1706,
+      "sha256": "bd17cf02ec9733c9029d4a6d977b2918309b3c667ff9ceb1b5dce6e3cebccbc1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-001/eeg/sub-001_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-001/eeg/sub-001_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "cece7c2b5a9afe4bf39411596bea6bbb32dddde1cfd489d2c25b951cca62032d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-001/eeg/sub-001_task-eyesclosed_eeg.set",
+      "size_bytes": 24022128,
+      "sha256": "98e923d2d4d5682882ef8254da3a1060d305287b26eed9af61cbbce558e885c3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-002/eeg/sub-002_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-002/eeg/sub-002_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "65c5ac052b8f2dc6b1d6fc4ee239ef6f3bf26ad4e1fe0de8153ac25abc109a40",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-002/eeg/sub-002_task-eyesclosed_eeg.set",
+      "size_bytes": 31770832,
+      "sha256": "3178a7b0cc07799857f564eb236cc835cf479bb161cf7745b0427bf8c08c7818",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-003/eeg/sub-003_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-003/eeg/sub-003_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a40bf89d00648c29bf7ad25adf278b534d38373c2e5bd0cf36350ef84dde3212",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-003/eeg/sub-003_task-eyesclosed_eeg.set",
+      "size_bytes": 12330832,
+      "sha256": "c8de6b9bfd868ed8f4d522a74a0c957a41fc9ac412a9563fe387d45dce500252",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-004/eeg/sub-004_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-004/eeg/sub-004_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f8666c1d24b0ce642e097d17748d058db37621f9863e6a446ddcb11200addb8b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-004/eeg/sub-004_task-eyesclosed_eeg.set",
+      "size_bytes": 28330832,
+      "sha256": "2cf33a8674758403d9234774e6fd042a4e3a23be3373a9a77f7d6e621880a256",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-005/eeg/sub-005_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-005/eeg/sub-005_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f197f6ed1e2195f14d7fe6dc41d1574a43d31c2c0dcc909e057db0b9221cf91c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-005/eeg/sub-005_task-eyesclosed_eeg.set",
+      "size_bytes": 32210832,
+      "sha256": "f582444e9f2cd43651d8b80aa6830420c7293759a3be86c12bcd05a3e69e6f0a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-006/eeg/sub-006_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-006/eeg/sub-006_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a24300284d7626e184cd122f0318d7889a04eb646e4b165640b61e5aae5b4e78",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-006/eeg/sub-006_task-eyesclosed_eeg.set",
+      "size_bytes": 25530832,
+      "sha256": "8133ce66a41337db9f83950fbbaff1b91b7ac69d6fddedc5ea2253c83e461ffb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-007/eeg/sub-007_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-007/eeg/sub-007_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "c7a4aa3c2581753d0f47e75bf2017741b4944f86a9fe4b45b8768ee1c417b5b5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-007/eeg/sub-007_task-eyesclosed_eeg.set",
+      "size_bytes": 30810816,
+      "sha256": "e1ccd926fbda0309db58ec60b4b6fa32d9ef7493e6f8ecb6e769777454c31c21",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-008/eeg/sub-008_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-008/eeg/sub-008_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "ab8b56843b2e223a2e6cd8101fea79601b6dce7726d3e1ee2a35abe8c7f482e6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-008/eeg/sub-008_task-eyesclosed_eeg.set",
+      "size_bytes": 32010816,
+      "sha256": "36bacf70b96aea2a2d25ca1cd284d4f13dd6029227f1426b77680e9014f93697",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-009/eeg/sub-009_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-009/eeg/sub-009_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "ca90170b28bec6a5348301749ad3363964f6c59e1bde2c92285a50897e5761c4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-009/eeg/sub-009_task-eyesclosed_eeg.set",
+      "size_bytes": 24590816,
+      "sha256": "d4f322bcb6c659f92beb2333b93bc48e4815e3a438e62fde4ce9cae59aa44284",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-010/eeg/sub-010_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-010/eeg/sub-010_task-eyesclosed_eeg.json",
+      "size_bytes": 869,
+      "sha256": "b7b419c2d5cfcfe3c70bdc9699e73a667219e8b47a216016da1a974695e4377f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-010/eeg/sub-010_task-eyesclosed_eeg.set",
+      "size_bytes": 51690816,
+      "sha256": "3e5c2e666c893ca1ec1fd757123e3b6f4f1a8717e2e1e4a54ac39a004062fb9e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-011/eeg/sub-011_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-011/eeg/sub-011_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "c482bc3988df82eca13606936e5f01d7ac022f83aafc9165248524a84aa21660",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-011/eeg/sub-011_task-eyesclosed_eeg.set",
+      "size_bytes": 30910816,
+      "sha256": "61ce09c19b8e4265304ec1853cccf57b1ae4bea14a734a3b20555a4fa68c2a18",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-012/eeg/sub-012_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-012/eeg/sub-012_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f2bb71d02a55be358a1080ee0e0ee6b44fce896f4974645a06cbbc7271904c49",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-012/eeg/sub-012_task-eyesclosed_eeg.set",
+      "size_bytes": 35978848,
+      "sha256": "d6606b4549b7b5b9c32909e3e9a76804cb0e1915d8fd65b5d4125cdfc5a652ba",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-013/eeg/sub-013_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-013/eeg/sub-013_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "98589866d4268427040aec0b9d76fbb42de1fca50daa14d5a9dbdf461fc50188",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-013/eeg/sub-013_task-eyesclosed_eeg.set",
+      "size_bytes": 33650848,
+      "sha256": "68772a6d65d4fe1e7fbd3fde279ba5bdc8d0a8814be7b7293c38c69a3a67407a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-014/eeg/sub-014_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-014/eeg/sub-014_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "11c2b98baad0eb9fc0ec9cc08ac440e32d0c52ad071ffe69cc2a0cd123994bbf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-014/eeg/sub-014_task-eyesclosed_eeg.set",
+      "size_bytes": 37854848,
+      "sha256": "f8312a062231c1fe54ae1b075ed4b6c4831f00c3c7ca06a58dd25fbc13f729df",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-015/eeg/sub-015_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-015/eeg/sub-015_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "007be13ddfabbfb23a522dc6c85e632bbb0dbb56ffc6d881c1bb017df0c018a7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-015/eeg/sub-015_task-eyesclosed_eeg.set",
+      "size_bytes": 36450848,
+      "sha256": "26ed6b8adfa29402093600a846e0ae40f0df2e3e45d8f21b180e8b8290b9dae6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-016/eeg/sub-016_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-016/eeg/sub-016_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "ab8dd6ba467a3d375e6219f76a8a8273902cfaca04d1a2ceff758fba7ab6ba2c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-016/eeg/sub-016_task-eyesclosed_eeg.set",
+      "size_bytes": 39450848,
+      "sha256": "4a242b0f09b39f897ae9b0c42ac34d8f793c49e59ae8b64221b39fc80335018b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-017/eeg/sub-017_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-017/eeg/sub-017_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "254d5b75d144a06f474a008057f5e9e9b891adfc61f46dfd9d52da8c6a731a43",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-017/eeg/sub-017_task-eyesclosed_eeg.set",
+      "size_bytes": 33930848,
+      "sha256": "bdb574d2f8c637dcec514ea779c38b71ed2d38282c64a3e32bd36f343f16404d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-018/eeg/sub-018_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-018/eeg/sub-018_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "254d5b75d144a06f474a008057f5e9e9b891adfc61f46dfd9d52da8c6a731a43",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-018/eeg/sub-018_task-eyesclosed_eeg.set",
+      "size_bytes": 33930848,
+      "sha256": "aaf6bed0275d68274b85bdac7218e8a70e270050d12f4d21bbc3a2c6c0850b73",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-019/eeg/sub-019_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-019/eeg/sub-019_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "04af3216f50eccb06b5bc11952446157a76106cb20c8b76e804e184e4f92c353",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-019/eeg/sub-019_task-eyesclosed_eeg.set",
+      "size_bytes": 36858848,
+      "sha256": "a9cb087391066c1147da49bf681ca3f0ee1d0e911a7f842fcb08902fa5096e50",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-020/eeg/sub-020_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-020/eeg/sub-020_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "d512dc84244e6a7d8566cf235fbb93135dd98d56a13e7089ae4cf5c5adb2059d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-020/eeg/sub-020_task-eyesclosed_eeg.set",
+      "size_bytes": 34818848,
+      "sha256": "a30fef22f00cfb2de436d56b5206149974b7ffbce93340c2d3fc496fc45e72bf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-021/eeg/sub-021_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-021/eeg/sub-021_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "950f66d83c0b17f63e540abb3ef42de6d3c1e1c918934db756401af99efd6e3d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-021/eeg/sub-021_task-eyesclosed_eeg.set",
+      "size_bytes": 36978848,
+      "sha256": "e9d1b195784fd1b1188ce7ba4af414cde05f5d185c5298680bae51e4ca7e80ca",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-022/eeg/sub-022_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-022/eeg/sub-022_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "d5dc59abe2c4516cd0f62ef69292dbb7d3e5f016232546f00497453bed94c61a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-022/eeg/sub-022_task-eyesclosed_eeg.set",
+      "size_bytes": 32990848,
+      "sha256": "07eedbfdf8ae43675c03005aeeb3537d4fbb3da2604551ce6fc0747a62e0a48b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-023/eeg/sub-023_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-023/eeg/sub-023_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f9de18d2af2b3c5818985dffa674bb911d373b53bfee989c5fac7ab08796bfe1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-023/eeg/sub-023_task-eyesclosed_eeg.set",
+      "size_bytes": 34550848,
+      "sha256": "c2a06c9d355af32f0db2066649b4190cdfb1171c3d7b4d4fde736274211de63d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-024/eeg/sub-024_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-024/eeg/sub-024_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "ff72ae8278db529228b4ab32971a69651dfb58bbb14ec97b42d01c61d6cff715",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-024/eeg/sub-024_task-eyesclosed_eeg.set",
+      "size_bytes": 30746848,
+      "sha256": "ca36ebf4ec191e56c318d352be065b879260711e298711abc647046d58cf16a7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-025/eeg/sub-025_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-025/eeg/sub-025_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "2a6b8d2ac13427dfb7cb2399a6c64c67c52a0d04428e696ab6436d915a2777d2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-025/eeg/sub-025_task-eyesclosed_eeg.set",
+      "size_bytes": 27982848,
+      "sha256": "5c874121c531d2221e9d4d60c1a387bdc77a35be7a176e2ab9832aef77fa63d6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-026/eeg/sub-026_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-026/eeg/sub-026_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "1d90dabca3eadc6fb53c1c86e62282b0f3233ae9f3c2f7723f00f61d381f6d84",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-026/eeg/sub-026_task-eyesclosed_eeg.set",
+      "size_bytes": 36742848,
+      "sha256": "f227ae47ac2e02e326cf4ed84b13c968b5f6a06e871fb3da8455cb4600fc4d5f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-027/eeg/sub-027_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-027/eeg/sub-027_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "e79cff874f8774d5c0e38b66aadc2570610d7fa236db6342a9d03f0f0ce17782",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-027/eeg/sub-027_task-eyesclosed_eeg.set",
+      "size_bytes": 33282848,
+      "sha256": "f1a307e350bd0ccf80b046d6b6cbab6865ba37c8d1bacfacc90e072e0ecb4f42",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-028/eeg/sub-028_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-028/eeg/sub-028_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "2a6ecfe841205f8ff42de40aa7b5addf9d2995ababee34732891ad800dd89652",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-028/eeg/sub-028_task-eyesclosed_eeg.set",
+      "size_bytes": 33106848,
+      "sha256": "65b8776d2cecc851fb539296aff211bfa30c9c12e5234bf9fc73584d4f21552c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-029/eeg/sub-029_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-029/eeg/sub-029_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f14706a8c53d8f246af1850f555e3b16c4093569e15b47cecfab7a37d29de57e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-029/eeg/sub-029_task-eyesclosed_eeg.set",
+      "size_bytes": 29674848,
+      "sha256": "eadf530ce6eef61262feedacb3793dffe8b04e3d88354960a496efb06645e8d8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-030/eeg/sub-030_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-030/eeg/sub-030_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f85f2cdef934da863b9e0872ca34fdb5d9c75a5d9402be67a944335136928a67",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-030/eeg/sub-030_task-eyesclosed_eeg.set",
+      "size_bytes": 22330848,
+      "sha256": "53f5e142a805f05e3986beed8ab27065628fc61c64c359831d1322ddb25b34bd",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-031/eeg/sub-031_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-031/eeg/sub-031_task-eyesclosed_eeg.json",
+      "size_bytes": 869,
+      "sha256": "b034dce17fd55e386cc10c757457282d0dbb4db4f52a8addd8d22d0d2c8679c2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-031/eeg/sub-031_task-eyesclosed_eeg.set",
+      "size_bytes": 46318848,
+      "sha256": "931223a59ff74c555c282e3a72cd788a7753eccba0f8aff37a8cad788377601c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-032/eeg/sub-032_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-032/eeg/sub-032_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "bc0ab9b9d8e09f80fdfebad8c2ada4ce339e71cd47fb20ec7fec2556a386fa09",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-032/eeg/sub-032_task-eyesclosed_eeg.set",
+      "size_bytes": 34242848,
+      "sha256": "6df8416f89161ab707f5e4adf33aedab3524a834b0e46fa1a28db69cc8722ffc",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-033/eeg/sub-033_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-033/eeg/sub-033_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f8666c1d24b0ce642e097d17748d058db37621f9863e6a446ddcb11200addb8b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-033/eeg/sub-033_task-eyesclosed_eeg.set",
+      "size_bytes": 28330816,
+      "sha256": "2b0e80a11eea30ce3913f34ad5bcc2cdedda66298969ebfa143fd61247218970",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-034/eeg/sub-034_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-034/eeg/sub-034_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "5ece0cb17be850312a47218f98fed05d7dd6a928b064f430a602869d7774ce87",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-034/eeg/sub-034_task-eyesclosed_eeg.set",
+      "size_bytes": 38882848,
+      "sha256": "b66a26ad333f8e3ddad5d246a170629c495dc358f21018ae0f11e5c57e2d70ca",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-035/eeg/sub-035_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-035/eeg/sub-035_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a076dcb61be43fab3deb7f3680d33c8cd1e6559615975cbf5360bdd833409d8b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-035/eeg/sub-035_task-eyesclosed_eeg.set",
+      "size_bytes": 30330816,
+      "sha256": "e7ab2657bb5c389f808c669ccc22c4268ce48fb42d41ff3a5b9ebc405e9fa087",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-036/eeg/sub-036_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-036/eeg/sub-036_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "14ed64f06d3655d57634664bf392a8bb2944d9c47d7faeb2faeda41f1971d6c7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-036/eeg/sub-036_task-eyesclosed_eeg.set",
+      "size_bytes": 34170816,
+      "sha256": "bce564e1a84730e1cf6fd9ca1175776b783b79bafc294757af93b38c4361b127",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-037/eeg/sub-037_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-037/eeg/sub-037_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "e057e552aa6a16c37fb4916156e7fe18a0cf26003adcb0075064083bf430b00b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-037/eeg/sub-037_task-eyesclosed_eeg.set",
+      "size_bytes": 31130816,
+      "sha256": "f5893131a1b9f868d78fd8406a3235d6165e82fa78ecd6bcf4046fcaa9a9b92d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-038/eeg/sub-038_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-038/eeg/sub-038_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "6950996ade942472897cb6b5c2bdc32504768a0c83b92fe521d466b3dcb72ad2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-038/eeg/sub-038_task-eyesclosed_eeg.set",
+      "size_bytes": 35810832,
+      "sha256": "6f2ccdbfb52f5933b526d1f7ac0f20a806abe32ddbd2a57d934761fc05933c25",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-039/eeg/sub-039_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-039/eeg/sub-039_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "cc668c0cba67b7918fa1a5d5d7f412905b8f9303a9130d1503094e73f196d948",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-039/eeg/sub-039_task-eyesclosed_eeg.set",
+      "size_bytes": 34330816,
+      "sha256": "007eb1397b78444858f51d4c5f0e6041a1092a098f1e54697df9ac6665b6b203",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-040/eeg/sub-040_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-040/eeg/sub-040_task-eyesclosed_eeg.json",
+      "size_bytes": 869,
+      "sha256": "8f14c28060d63c0ec72cf83a8e9bdd0c6b487acc392539285db4f1277d01f7ab",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-040/eeg/sub-040_task-eyesclosed_eeg.set",
+      "size_bytes": 40730816,
+      "sha256": "d3c347b790604e3d9cb9d4ad56ebe0a9b0e35d00cc9186b4eea2d07bfae990b6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-041/eeg/sub-041_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-041/eeg/sub-041_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "05c4a7b20ea691e912c48a33503841a7e04f37fb98466abe9a398def8dc15aa1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-041/eeg/sub-041_task-eyesclosed_eeg.set",
+      "size_bytes": 35530816,
+      "sha256": "a1ec80a114f08aa4598012f3ff70fdfe45bc6341921fb00ce42b5dd27d69bb68",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-042/eeg/sub-042_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-042/eeg/sub-042_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "c07d871bad59de8f3ec847e3c96e71ab4bef2f4d5f5dee0392a6e275c71dd46d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-042/eeg/sub-042_task-eyesclosed_eeg.set",
+      "size_bytes": 39050816,
+      "sha256": "99065672f54de793fdf1dd581c69d776c4f3ebb39d49a4bcde12c1e4aaac0a88",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-043/eeg/sub-043_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-043/eeg/sub-043_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "10a6d585fdb2a83ea98f9c3d0ca368b9288afab5f4f95a843fb7ea1ce8280f9d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-043/eeg/sub-043_task-eyesclosed_eeg.set",
+      "size_bytes": 33210816,
+      "sha256": "d2fd9e0e750e68c1441d67a4b22df570b96c8c9944f374ca0280639e2c17d8ab",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-044/eeg/sub-044_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-044/eeg/sub-044_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a40dc5309bba0e88f6183cb7b0447489ac94a4f448a25fd2e901b3d941ebcac3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-044/eeg/sub-044_task-eyesclosed_eeg.set",
+      "size_bytes": 35310848,
+      "sha256": "a76981615b74026a877c2a43f21a85f277c40b5efc23248c88be144667ce09c5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-045/eeg/sub-045_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-045/eeg/sub-045_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "6f42d26dfcad78ec47a4b9821f19e7343f1038fb222a3a16710d3def289a73a7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-045/eeg/sub-045_task-eyesclosed_eeg.set",
+      "size_bytes": 34554848,
+      "sha256": "68207ae36e35ca7644ee365e112c0e001ced55c97f24cd491297d1da5fa7c413",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-046/eeg/sub-046_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-046/eeg/sub-046_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "9585fc9bf3da3853c03eedba85b21e16682b6e4dce13fa1b6d4b7f57b9edf6d5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-046/eeg/sub-046_task-eyesclosed_eeg.set",
+      "size_bytes": 30382848,
+      "sha256": "85c0dcf2323b2c6833a93a6aa43ab95b53bc4115de6b987c3ca46cec532c9cf5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-047/eeg/sub-047_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-047/eeg/sub-047_task-eyesclosed_eeg.json",
+      "size_bytes": 866,
+      "sha256": "b6cac1add3e9e2b839080e7c850698fbbee507ab60bc212348c73daaf6270456",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-047/eeg/sub-047_task-eyesclosed_eeg.set",
+      "size_bytes": 32366848,
+      "sha256": "38deee24c6f1cb4a4e2686dc4a7a8892f115e5639f654ddef86635afd491b83a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-048/eeg/sub-048_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-048/eeg/sub-048_task-eyesclosed_eeg.json",
+      "size_bytes": 869,
+      "sha256": "de1fb25c6ff0d8e9e290a67a453cbdceb55d47f94fc24cc3041cd7f67b292e06",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-048/eeg/sub-048_task-eyesclosed_eeg.set",
+      "size_bytes": 40582848,
+      "sha256": "998da7b0dc65e18d5bfdc6e8bafa8790cf9d287a62170838dfd12eee2cfb9341",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-049/eeg/sub-049_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-049/eeg/sub-049_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "cc5bf23cd74cbabd15d44bf6ed7f5d5a0d934724b79be64ddb397c208a302549",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-049/eeg/sub-049_task-eyesclosed_eeg.set",
+      "size_bytes": 31414848,
+      "sha256": "758e82cbe710a4314aa09ec07b485e1206969a507a59103e4d1b7b5d0ebda4d3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-050/eeg/sub-050_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-050/eeg/sub-050_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "5e330f0c1e86de032cd99e1836a7a365d8075244c4613432a76248a447c0f3e7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-050/eeg/sub-050_task-eyesclosed_eeg.set",
+      "size_bytes": 33114848,
+      "sha256": "6d8fbedad83e88314d0e77f7944f438e0e96a7aeee6d92b2bcbb211b3ea5cdce",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-051/eeg/sub-051_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-051/eeg/sub-051_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "78ce37c02b360c252aea35eacca4296374c93678b0b726686c5173bd6c33d2c8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-051/eeg/sub-051_task-eyesclosed_eeg.set",
+      "size_bytes": 31538848,
+      "sha256": "2af5181c37f7b8cbe16053e3a9bf1213f268728a08c1eec443301283b42a094d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-052/eeg/sub-052_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-052/eeg/sub-052_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "96a8e60ce58626ada92a7998f6e912cf6282c17c16fb4bd971e1888f8eb2d194",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-052/eeg/sub-052_task-eyesclosed_eeg.set",
+      "size_bytes": 30490848,
+      "sha256": "4bc6fd9b848ea26d2343e720248d37a2b8254cdf4f084145bbc519003d789b45",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-053/eeg/sub-053_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-053/eeg/sub-053_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "4b92a742ce83bf5fe34d585a299488471548fce802e52d850a453a31abaebd7e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-053/eeg/sub-053_task-eyesclosed_eeg.set",
+      "size_bytes": 32018848,
+      "sha256": "2725b1b524ce39c1b21c3c884854e53bb3f30b17c088fd56fd95bb7a5288dc96",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-054/eeg/sub-054_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-054/eeg/sub-054_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "178a87c408cc8c16348b9cfbf480d56b7fe3cae4c21654356cfab6679595f04c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-054/eeg/sub-054_task-eyesclosed_eeg.set",
+      "size_bytes": 33738848,
+      "sha256": "6a9eed6554ffa79b583a5997c81ffcc7123f3de3b8ea3de72ce1214378d570ee",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-055/eeg/sub-055_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-055/eeg/sub-055_task-eyesclosed_eeg.json",
+      "size_bytes": 866,
+      "sha256": "e4cdc8248c80a11eba012795af63136edcc9af543c473c8bb9ef8c5b88933a59",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-055/eeg/sub-055_task-eyesclosed_eeg.set",
+      "size_bytes": 33006848,
+      "sha256": "0a24d8a21447f7220b290b7d56446c629cc9c79f9e4d99cf606edf2a3b800e4a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-056/eeg/sub-056_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-056/eeg/sub-056_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "67a88c1ea792497be5b7ca11eb0978a126039f6bf2a675660d46369ab86350b2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-056/eeg/sub-056_task-eyesclosed_eeg.set",
+      "size_bytes": 35462848,
+      "sha256": "7a0e6feb17a637038fd14603eab68496f6d6ce214e43eac4df84fc228009da18",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-057/eeg/sub-057_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-057/eeg/sub-057_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "e2fa9fc39e8771281ec318d7429ca5bdc461c20be8269942bb3128d6f0c581e1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-057/eeg/sub-057_task-eyesclosed_eeg.set",
+      "size_bytes": 31906848,
+      "sha256": "08b3b16322d9693c739d4a1aef9968124cbcecc4fb6ff5b2368c14641e005de7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-058/eeg/sub-058_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-058/eeg/sub-058_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "0bee48a63cc9bdb2ba42fd2a887b9248fe35001fef025611ff1163cd74c6ba2d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-058/eeg/sub-058_task-eyesclosed_eeg.set",
+      "size_bytes": 30558848,
+      "sha256": "7d6547c67e2b181d1876e356b025a2d6f1632665bb327f196bcb56242c78ecd6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-059/eeg/sub-059_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-059/eeg/sub-059_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "8e087b8a7066e6a097c2885b59054376d3dd3c3fe1a9ca8b4f99b7a17b88fda8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-059/eeg/sub-059_task-eyesclosed_eeg.set",
+      "size_bytes": 31638848,
+      "sha256": "fb5798843ac7620f446c867952f312376404d124a75001393c18210a9ff50a61",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-060/eeg/sub-060_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-060/eeg/sub-060_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "7e2bb9f5e072ec09197f3391edc0b830ba5e56d5f7e8a436f4b5a6b5bf0bfe84",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-060/eeg/sub-060_task-eyesclosed_eeg.set",
+      "size_bytes": 30106848,
+      "sha256": "2e39d4c53b43d1b10f4358d2949107d7ead119ab2727476aed09ae00d50e1b1b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-061/eeg/sub-061_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-061/eeg/sub-061_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "7e27101e2b29001c0b00fb3151d4b33d06e9a8499c571a4b165236307d1b4707",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-061/eeg/sub-061_task-eyesclosed_eeg.set",
+      "size_bytes": 32338848,
+      "sha256": "d65b1f823d74f3a242d76d7ef50ee59a984f72a6153c75b21acfe90dc47a4974",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-062/eeg/sub-062_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-062/eeg/sub-062_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a631d3091327a1877d85b688a2916f73180988951ccbf1b70fa38ee0202d3921",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-062/eeg/sub-062_task-eyesclosed_eeg.set",
+      "size_bytes": 36530816,
+      "sha256": "f12652e2d57c41db79cd84a4d1dc597ab03ceec9c83a2734223107c8506f872f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-063/eeg/sub-063_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-063/eeg/sub-063_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "314b65a876e24138a1f7ff675c55ec7b72cf10cece02540937cc319b09164f9b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-063/eeg/sub-063_task-eyesclosed_eeg.set",
+      "size_bytes": 32418848,
+      "sha256": "d89b37c17a5ad979947c901b9850a5691a278ee5fcfa9bd9a942811fc44b2b19",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-064/eeg/sub-064_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-064/eeg/sub-064_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "4819bd06fcace2df04b3892dd1c8c83187a610078e43e9cfebb2cefb04ab5c92",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-064/eeg/sub-064_task-eyesclosed_eeg.set",
+      "size_bytes": 34010816,
+      "sha256": "83709f08c97180be0d20ac97a5d7686b06453417b0c6680ab495bc11e77846cd",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-065/eeg/sub-065_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-065/eeg/sub-065_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "cc130c9e0084b57d9b1e7bbcfe8cdc17dd9da72de5e97d9b7cfb17849cc80e1f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-065/eeg/sub-065_task-eyesclosed_eeg.set",
+      "size_bytes": 35410816,
+      "sha256": "8356409d3b50ccbe097d4ab859a1c786b97851e6ac20e7ad82e1b388641d6bb2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-066/eeg/sub-066_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-066/eeg/sub-066_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "9258751d7baf5a11706d5b84ee1186ec39ee73c396cb4361a9b473e44463f6e4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-066/eeg/sub-066_task-eyesclosed_eeg.set",
+      "size_bytes": 22090816,
+      "sha256": "82022e582b6828730f582981ed7009298a9a0498f38a10eef94130634104c821",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-067/eeg/sub-067_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-067/eeg/sub-067_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "694d1c6e91eaa50849dee405c35c9f286d24f69d23d6834ddaa95b472c229091",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-067/eeg/sub-067_task-eyesclosed_eeg.set",
+      "size_bytes": 25770832,
+      "sha256": "b6e340cc59365f5ef9ab9ba0be5d6e22c4425a06d5c36d155198de71fc729483",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-068/eeg/sub-068_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-068/eeg/sub-068_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "502389997d7413758aea734b54457fdc33553645f571e73636362d537d5b16b3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-068/eeg/sub-068_task-eyesclosed_eeg.set",
+      "size_bytes": 23010816,
+      "sha256": "69c194a859bacf02c8e521849455dcaf45d8ca451d134d4d9e236b1b647fca89",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-069/eeg/sub-069_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-069/eeg/sub-069_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a24300284d7626e184cd122f0318d7889a04eb646e4b165640b61e5aae5b4e78",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-069/eeg/sub-069_task-eyesclosed_eeg.set",
+      "size_bytes": 25530816,
+      "sha256": "a7d5f6f40395b9b4efa20375bd61130076ae921d2ba558293cc00d923b6bd17c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-070/eeg/sub-070_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-070/eeg/sub-070_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "dfb2b4201d8e95fe0faa3fed87ebe80ef8625d92653f484810ef18772a24b0fa",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-070/eeg/sub-070_task-eyesclosed_eeg.set",
+      "size_bytes": 19210816,
+      "sha256": "72b9190a22e6f22e6bcaba38688fa670a0bd1ee4d3d1304ed67f9e753ec92aeb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-071/eeg/sub-071_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-071/eeg/sub-071_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "383acad0ca2e537ca26cd8d901e20fb53d733a841983cb8bdee267e7f580d2f0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-071/eeg/sub-071_task-eyesclosed_eeg.set",
+      "size_bytes": 24990816,
+      "sha256": "4a342ead6feb45de53021432de83b72a3281cae9c33adfb6eabf31904b87d369",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-072/eeg/sub-072_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-072/eeg/sub-072_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "b429e539ce22b180b7363ebb945391032c6a299dc412a9d98ec1dcd8fa6d5600",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-072/eeg/sub-072_task-eyesclosed_eeg.set",
+      "size_bytes": 26506544,
+      "sha256": "a16ca3ee348ec179d1e31fa0822f6e6157014a31a14685c3e38be6e560cb7410",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-073/eeg/sub-073_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-073/eeg/sub-073_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "6327b321c32111ff02743e5ba54cdf9f408d3e3f49e1d77ba5f0b6e9e4ae1a91",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-073/eeg/sub-073_task-eyesclosed_eeg.set",
+      "size_bytes": 34350848,
+      "sha256": "c81bf6cd3a722d688ecef0a67b1cde88826b1a9f2acec8d6f5fe8d062aac7715",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-074/eeg/sub-074_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-074/eeg/sub-074_task-eyesclosed_eeg.json",
+      "size_bytes": 869,
+      "sha256": "c3e626a6748dabb91cfb0ea13576400e6624db55a8c5113502c33c2a25c70f37",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-074/eeg/sub-074_task-eyesclosed_eeg.set",
+      "size_bytes": 43176648,
+      "sha256": "fc2ac9b56246a397e42a4b158fddaeb59236f6761c35aca003ef524600a4fbf9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-075/eeg/sub-075_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-075/eeg/sub-075_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "3932ce3c9950e4e9def4cf56bed8fcff390190d3eda59536a461cd779384bcd7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-075/eeg/sub-075_task-eyesclosed_eeg.set",
+      "size_bytes": 30094848,
+      "sha256": "36b420fb87429ec20e2ccd307d4e52c93f41a082be305380582e5bc5352f3612",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-076/eeg/sub-076_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-076/eeg/sub-076_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f5173d7df61db1d019dcd8187bffc246405223bfe6affaf8d77695f599ff6376",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-076/eeg/sub-076_task-eyesclosed_eeg.set",
+      "size_bytes": 32798848,
+      "sha256": "72183094d8671d17d34f2c3d70ffa4647ee4c02cf3ff7a06996032c5a777bf1c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-077/eeg/sub-077_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-077/eeg/sub-077_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "ef7fac4e6095e634674d807205bf1dc2616398d1e20a3adce029c4e0a75cb8e8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-077/eeg/sub-077_task-eyesclosed_eeg.set",
+      "size_bytes": 28226848,
+      "sha256": "e90e1b0232d6ad6cef5f25a28ffd611f9c624138d655e49ecc6f19c182f9bb9f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-078/eeg/sub-078_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-078/eeg/sub-078_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "2483680f2b69bd1dac24ff5ec8d5f0ef2dd391521493158ab4d7d4d3d03a4a61",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-078/eeg/sub-078_task-eyesclosed_eeg.set",
+      "size_bytes": 35070848,
+      "sha256": "22901160687ac63d1bf0e9df80a15b629f7bd6595dc4f1c0a77ee81c2434a5d3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-079/eeg/sub-079_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-079/eeg/sub-079_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "d1f6988f333206c33e8b047d3ff0766d18f992b0e53bf13f0e060ef4a2a2d6d4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-079/eeg/sub-079_task-eyesclosed_eeg.set",
+      "size_bytes": 33022848,
+      "sha256": "ecf5717d2eba1d257ea6bac6763e5349a7ff34529d6a3919331cfd110fb3f4d0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-080/eeg/sub-080_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-080/eeg/sub-080_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "87384cceb1622bba1a35d5b6e0dab3e3fdf900d16671ab8ede77cec7d86d72f9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-080/eeg/sub-080_task-eyesclosed_eeg.set",
+      "size_bytes": 37282848,
+      "sha256": "c5855058ece8f6dd1e92d7ee45e9652f070792c503419739b8e8fc22e5f598dd",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-081/eeg/sub-081_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-081/eeg/sub-081_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f3af153133466c0fe9da23a5bffc4a688510da719a0b7b6832539e7c0ebaf65f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-081/eeg/sub-081_task-eyesclosed_eeg.set",
+      "size_bytes": 33226848,
+      "sha256": "fed2ff70966f48bb0d1d14603db9804691ea4676a321aa7ddbbbd89b1e237cda",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-082/eeg/sub-082_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-082/eeg/sub-082_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "4af85b20405082e1f920253e6fb57181ab6b74923e2ba72e819e198b114cd2b5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-082/eeg/sub-082_task-eyesclosed_eeg.set",
+      "size_bytes": 31150848,
+      "sha256": "6db55415e9d409945e3c52db48f1d337553f14f940e37c06d7633df91981b596",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-083/eeg/sub-083_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-083/eeg/sub-083_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "f0d8433da9cead0f14e9ee50c16be329798d46ed84da4eea02009e5c7aa431c1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-083/eeg/sub-083_task-eyesclosed_eeg.set",
+      "size_bytes": 36574848,
+      "sha256": "3bd1bdc966d13070a9c31096e4f4a21feea04d2609c43e2c5928adf988370c71",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-084/eeg/sub-084_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-084/eeg/sub-084_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "e630af26b9345830e3334054d535b7020cbc7847350c5f125cc2b5ea1c602739",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-084/eeg/sub-084_task-eyesclosed_eeg.set",
+      "size_bytes": 26130816,
+      "sha256": "380acab076d54322e05a33651c468e8b4aa9588d5fcdfadb8a6cc66603badf77",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-085/eeg/sub-085_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-085/eeg/sub-085_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "a79cbd51f454ffdfa20b03c120ec7cf6e9eb72ba28df1f829206859ef17232df",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-085/eeg/sub-085_task-eyesclosed_eeg.set",
+      "size_bytes": 22690848,
+      "sha256": "10220e189e1353f8585660d7930a73b30ba80763920dfe06be81af187629be27",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-086/eeg/sub-086_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-086/eeg/sub-086_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "648d58a2ce8acc0a12087c7ae5fb8e6a790275b037e02869001d0d8032d65e6f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-086/eeg/sub-086_task-eyesclosed_eeg.set",
+      "size_bytes": 26270848,
+      "sha256": "b0d8591f2ea895e36641ab69f54fae5ebed28ec6bc7ab62100eb919ba03dd38a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-087/eeg/sub-087_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-087/eeg/sub-087_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "2cc64b00d2b516b4ad8af115354350d33861e230eea1f727ed244e9fd0c8d2c7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-087/eeg/sub-087_task-eyesclosed_eeg.set",
+      "size_bytes": 24290816,
+      "sha256": "0d3be1615cf426744a0283dc7233ceeaaf655bdbe3db10c82b7a6f822a27f498",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-088/eeg/sub-088_task-eyesclosed_channels.tsv",
+      "size_bytes": 284,
+      "sha256": "b78bb6ff8de9632610902683435c62ed467ee81514ebff8ddd3cf29130842cf8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-088/eeg/sub-088_task-eyesclosed_eeg.json",
+      "size_bytes": 868,
+      "sha256": "5491ee129baf5b1769039a1208c189d9e64842301ccca242f53f735eed575f96",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds004504/sub-088/eeg/sub-088_task-eyesclosed_eeg.set",
+      "size_bytes": 31810816,
+      "sha256": "4ec75c4fcaa022ff52c882cd149b573fff675108fca78c30c77247450f74fd6c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/CHANGES",
+      "size_bytes": 254,
+      "sha256": "29344bc246b8238c1432ffd3699af5f2419a897c948a0aa0b1e44c4ee525f821",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/README",
+      "size_bytes": 1756,
+      "sha256": "c9281c5fe98db6820cda035c2aac67b0195f88cfcb22080ecc773a82bf1a8a6b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/dataset_description.json",
+      "size_bytes": 1286,
+      "sha256": "9de7e86ef2ac1aaae9f276770e7d26b921ce0365b44a12f4910d2b99e712d7a6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/participants.json",
+      "size_bytes": 247,
+      "sha256": "43d6c27b63b49ba8a121a1c95a6122c10f7c60a62ec99edc6804148815d64d9b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/participants.tsv",
+      "size_bytes": 1612,
+      "sha256": "795664051155ace4923ff96841cb69ca8d5426f820863f4f4434ab1592663564",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4320,
+      "sha256": "8d0f20116d65b267e2e4d4bd121578391382f86f7b4a84a41382bff80dd6462b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_eeg.eeg",
+      "size_bytes": 90042640,
+      "sha256": "ee47881f8cba02657ab7e721ce3b7acc015307a784421ecfb419f8e159161326",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "8e9aa60f4616826c83976b91eabcaaeb58ea4c48a18f20539d87195ea6cec68e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 13006,
+      "sha256": "f351cfe8e8aa686240d558180271c4afbd58e291f4bfe2b9e64ddbea89f80202",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 813,
+      "sha256": "a2c8cf0fd57097cf8c08a358b4d785b8768c59ec06f8dc1f89ae11040ab25fbb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/eeg/sub-PC001_ses-01_task-series_events.tsv",
+      "size_bytes": 477,
+      "sha256": "a600129a8ba46d5b264f444fab8aebfaea37324656d205dc9b842a3185576010",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-01/sub-PC001_ses-01_scans.tsv",
+      "size_bytes": 1900,
+      "sha256": "d1272641d52154c63931dbd319c037faa264565a724b9a47a636c79bcd516edf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4326,
+      "sha256": "db023984ecc805bc3eacb1aaa72221f21886648f49329a5c19108917a3a9b804",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_eeg.eeg",
+      "size_bytes": 91224520,
+      "sha256": "88d94de06df54db297211b2123eb0c946de36fdc058f50010756fd97dee4eaae",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "ebafd2c0e56798d1acb1ed41d81fc2e8bf9478325112cf4275611e7e29b33e61",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 13006,
+      "sha256": "fb2afa74458e70dfaea7df2b0ac2c5313a945ebec521d24c43fbfdba34c1327c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "8fb609745cd34de311930d232a5efc452c104a54f1ea07a3e2ff603ef8ec3b07",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/eeg/sub-PC001_ses-02_task-series_events.tsv",
+      "size_bytes": 425,
+      "sha256": "616e95349e3c2591d0cc8eaef3dfafdc5e4426e8bc830685c33c2f5c8628d148",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC001/ses-02/sub-PC001_ses-02_scans.tsv",
+      "size_bytes": 1726,
+      "sha256": "1a3c03ca190ae1ec1090b54e3333203ebe7e9b3cebf3e1c3396fa33f336fc69b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4321,
+      "sha256": "51c04050704edf993791db8adffe7546ad576c3c7e66f9622f5f333dfa23c2bf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_eeg.eeg",
+      "size_bytes": 84634400,
+      "sha256": "997b1fa07cb6b0db5f856bf6a9a60fdb7b98ec1863634d4414479b2a75594cf1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "27c149034235051743c591a6754b5229fc044320be6583211cd7385d3a48e993",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 13006,
+      "sha256": "fe8d3ba1fb8395bde50b0822189825d43fcf3e9f8b7d4b1cd2c34875d316c43e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "540e1ad76d68129587f119760ae0a971a364ef5868eedab6cbc86bcffe9c7607",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/eeg/sub-PC002_ses-01_task-series_events.tsv",
+      "size_bytes": 427,
+      "sha256": "a67b725cec772440d80c058669f728c223631c51f8732d5d76328f50da7dcb7a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-01/sub-PC002_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "0ba0d96ad0ffa900b38c503f6d65ef77e3707be0bc6064cdb142ec83b52dd513",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4320,
+      "sha256": "9bd32d99cd255019efbf7472994d34a5b05c9552ff12932d68e159d294625e40",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_eeg.eeg",
+      "size_bytes": 92342080,
+      "sha256": "9a6ec6a5a2a92d92639c5cfcbba97c5b1b50645a60b25d13d8ff45d647a23f2c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "b6f6e0e0fbe1b22da498d4e7439092bed09abda9852f5c18f6ba06a09eb53c34",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 13006,
+      "sha256": "aa9f8550289297c75a0008e702508bb2bcb5d1ff5d356364a8ac360023851cb7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 1071,
+      "sha256": "1c9c774906f030fbfb46aeada2315b203a086418ebc63ce4a340d1a0daf5bc3c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/eeg/sub-PC002_ses-02_task-series_events.tsv",
+      "size_bytes": 746,
+      "sha256": "5b4d915f7a629474f9dd4653f0cc4e76095be5f2767632f7cae89ddbbdad0073",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC002/ses-02/sub-PC002_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "e4f837e2f21c29124ee94d4ea4a3ad34e21fbad65c5c20e03e1068b643a1cc9d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4320,
+      "sha256": "02d60e476393c51ff77aeb752546e3978728eca8471658885fd8e7ace1fe063b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_eeg.eeg",
+      "size_bytes": 84894360,
+      "sha256": "808699ef53a70799a5866245f2870c6f0e4eccc2a105e19230a4b5f362fae487",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "d9a4c18b2e843cc71149e5626f47a84e8cb866dad9625719021aed6af5738f8d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12910,
+      "sha256": "4eacabc1777ff7bbded8d437ba6327d8dd76d9d4476cf8358ed7073af2411361",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 862,
+      "sha256": "bcc304fef3c7fc54f3caf936b7c5a48c3cea91d9987bcf87eddd06233cebb3b5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/eeg/sub-PC003_ses-01_task-series_events.tsv",
+      "size_bytes": 508,
+      "sha256": "5d861f1032026741f430f543dc7246685d645199d9b5d2762fe6a896d9b94f7f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-01/sub-PC003_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "f4af6995fa209db5e3d79e9a5db47d42102b792bf9ec997dc2184cc30108ad81",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4320,
+      "sha256": "476d4311bfed2f82d6d847055b6f00c686421d72f992239e510d4e9a877e1100",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_eeg.eeg",
+      "size_bytes": 100357960,
+      "sha256": "476ac71c515f8a50ea6c9aa8cbd9edd090da7d0269b5d2ac6ff060f5f8d94e3e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "4112c356a9396437ebbc657956af56f199221730e7f03f435806a27bf706d64d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 13022,
+      "sha256": "f5da97ba197e01416d6faaa0738bbdd5d47477f28a5193c1c5f6ce7db145b22a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 874,
+      "sha256": "5cd3ff7845bfc5b733bedf9a561e7eb76b33ffd5c992bce6a2a4c1d4d0c123a2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/eeg/sub-PC003_ses-02_task-series_events.tsv",
+      "size_bytes": 550,
+      "sha256": "5d277ce8d8f986a8f08e26c21670df058df582d9b7f56eb5345a73d45dbcd5c7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC003/ses-02/sub-PC003_ses-02_scans.tsv",
+      "size_bytes": 1726,
+      "sha256": "2739d292d0a7d113184ca560cc7c7a630655bf7836280445da555ba45f9fd0b9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4321,
+      "sha256": "f8a751613e6a241695302c1057f74a75e773af8200e11a21228358398c4b3d08",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_channels.tsv",
+      "size_bytes": 5149,
+      "sha256": "aad3333b614f77c2e2574e36868703d4ac758b45e6d79b3f4984a25b734139e2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_eeg.eeg",
+      "size_bytes": 106444240,
+      "sha256": "d3d63c5e6c5a8c0dca9ed3fd2a460848568c76300fdd5976f8c389a361d729ca",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "256e7a40af7653072a8f0057a34794e72303a9755019a636aa992bc8a4ab26d4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 13022,
+      "sha256": "5768d928a0332f04fabb7cfddf0a18bcb0c5df77c8e7f2a390b195cefbb29921",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 1024,
+      "sha256": "07c59b2b1da5341237bb58432591eb00570ac8e6f712a1e67c653996a121387a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/eeg/sub-PC004_ses-01_task-series_events.tsv",
+      "size_bytes": 676,
+      "sha256": "2ce96fa51cfa990ec63b4ba7432a03b076b925eccdd0ca892bb642e7ccf83def",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-01/sub-PC004_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "5adb6d70c2def5e409b15b3a636f57cfb71c707ef3192ab414f42d048281098e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4301,
+      "sha256": "65178efcc0de9f96c3aa6ef6a84305df5fdb180986d70313abafaca62d989506",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_eeg.eeg",
+      "size_bytes": 94139760,
+      "sha256": "ce2225ed21dcb6271c6e53e8a42a7e81f5be324a4b727ee177999173b38c13a3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "c54e60ce885fcf36ce4e4569f29d4c0d37dfc4e5bdaf816e0bffd5122380401f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12755,
+      "sha256": "069a4a126a066115f72debecc70de5c27c565afdda139091b5d9639f7c7d2c9c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "d033b685c2c51c454d3d2842c3c77f9826e564baefa4bbaaca48eccccb23d94b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/eeg/sub-PC004_ses-02_task-series_events.tsv",
+      "size_bytes": 429,
+      "sha256": "82526804c3d16227721e75426a5b49f954f0cb03209eba7f0acb1455f680b0f8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC004/ses-02/sub-PC004_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "45d1b53e87f1f515e2a4a600dc276a1afbaf8164cee60952db79c94a291639c9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "00debe813027c97f76e3b8872e9cea797bccea990baaff08923cc9cada061fd3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_eeg.eeg",
+      "size_bytes": 88080960,
+      "sha256": "9175928ad7fd5cdaefcdaf9cc393dc8ed878f35f373026046aca13ee2d388295",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "acfd64854df68679df78cc7d1587ba56bf0a644a9e9f756c24071c51034b7ee7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12755,
+      "sha256": "b24f6e4fdc685a09e2d730864a0a95dd90b3c8b91958d4c5f0150bc61f9cc24e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 771,
+      "sha256": "f0a98c70184e15d4d31b7a983bede94bbe413c136dcab88666cc926212b5ade8",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/eeg/sub-PC005_ses-01_task-series_events.tsv",
+      "size_bytes": 426,
+      "sha256": "b00dd4224843b999e1b0d9d663ebd6a90d8e1793c95772c206c605b2f9779d84",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-01/sub-PC005_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "1c66281b1d6880f9d0be27b92cdc94145f125ab1a8221ccf7a249ba758fcbe0f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "6c41cb5b14e06ce9741a51654cccba6114770e8900be75286d1cdc534a069035",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_eeg.eeg",
+      "size_bytes": 86114160,
+      "sha256": "7459de63afc7ce9132e2ef5a231b573a42d6fce8c70ecd9659d0ecd458f8f576",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "e8fb9a12cecb604b16804fc4a2f736fc98f177183c444521a3385833dd53ff37",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "fbc7872ae52286c5f832f2ebcc788674572c9d0364e980292124148c11696e61",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 875,
+      "sha256": "fd022f68b9cfaf696d0af44084ec6ecb9932ba520a3d1d35e38ecc9a16480568",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/eeg/sub-PC005_ses-02_task-series_events.tsv",
+      "size_bytes": 539,
+      "sha256": "de28172f5ff65176b6bc5a02b00daf92b39b7699be905d89bc1872df72bceda7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC005/ses-02/sub-PC005_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "bf3c38ef87c2ebc29e068c91de3d019eee9572b3dbb36f0c512187f7a6c4d6f6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "19837814aa2c2dc70e757e6af21a189826cdaa00cc3af4b5f8cc270422ae3c29",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_eeg.eeg",
+      "size_bytes": 110901120,
+      "sha256": "dc8a8477753f446d7d18ac66a54c5575a11c60bce135497328237c99859323e5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "c66a811ab151465e926b0e19114ffaccda1cf89cdc5403d4abe70126aaccd52f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "199f2d01d2fdb8c392af18e8e9b2a464dae9b0bbf5d3cfa2de2d148fa3c17803",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 903,
+      "sha256": "1c22a953bbe2699a765d1f4e26a8baf01fbfec4f38a7790d2df01b1fc9cc4a51",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/eeg/sub-PC006_ses-01_task-series_events.tsv",
+      "size_bytes": 577,
+      "sha256": "239fc57c0558395e3404beae9acd5949eca0d0e4daa728e4963bc9289dc42d1b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-01/sub-PC006_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "a6486db67e8c6154702ed20991af82ad56eb82f1ce7fea9674ad7ccf7d7d0866",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "db68a94e9ca75ead4df2068ed0eaf9094bbd2436fb433003e382a585ad54a602",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_eeg.eeg",
+      "size_bytes": 91270080,
+      "sha256": "26372f52f2e370c222ecc7305138100b292720ffa2812ebe286253242e4dd8dd",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "9f4a6491434fce71d7e395513fdfd4c81a4a89bdcd47e6b0f0dae85fea551f37",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12835,
+      "sha256": "3416c36abb839ce755dc50f765b9ab044bf9d5a7da8080129cd8d0879573874e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "7b82bbf6b1b881df3e0de7bbd3785fce45c06f5c5b0a809f3849c2ab4a57c77f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/eeg/sub-PC006_ses-02_task-series_events.tsv",
+      "size_bytes": 427,
+      "sha256": "16a949108ffe66278b9a91e29f0896d455a8e782bad5470fd2494e18fb2e8677",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC006/ses-02/sub-PC006_ses-02_scans.tsv",
+      "size_bytes": 1726,
+      "sha256": "21ac06f008f16c9fba103c4e0a017884a361f884efc7d11a774c73216edf13fe",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "9ce30e17203bf5b302c2e914fe46c8af6e63888dd33847c1ba8cc11e49c68431",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_eeg.eeg",
+      "size_bytes": 87582000,
+      "sha256": "9689698f10f6cd01544df0130ceb38ad5687cd644f00aed55a531afae7a46bb1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "b9a2bfd1e08268b29e6a83436a99c61c433ba243f8f1f547e94b7f44194760ba",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12755,
+      "sha256": "eb770d63ec04e3269ed77114df2a814c49046f9e0bf759cd8c499aa341797159",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "afb277296679b4d5d712c8b9509bbc313c0a2f5a6670477c1a826ddbfcbf8a52",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/eeg/sub-PC007_ses-01_task-series_events.tsv",
+      "size_bytes": 427,
+      "sha256": "c6a12c05a2365fc759ffd2fc98ca75c52838d611d22c2a89f5c252a1ad1789aa",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-01/sub-PC007_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "bd4d86e5320304b1ecb2a43e694abbe48c7695b0e1ef31a9014ef6b2401eedd9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "09b318f8dc370637d7eb8c812f7df8924aeff557d1bd066b9066d7a9b19e306b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_eeg.eeg",
+      "size_bytes": 87745680,
+      "sha256": "ea51e117ef57a776fb43857bd3f0cb4d1d180478d146e158fdb79d03dd8f8a94",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "ecdeffb0221aa621da41bafb5716404be3a9c9f71b056175d219bbcab350987a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "0acf4159db7ebb2e3802cdae811cf22b6980a411e57624c4396b79d9af184e4e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "391b67bab03c77298b52e60a02a9ef190b02fa707ca1798c8c9b610642906844",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/eeg/sub-PC007_ses-02_task-series_events.tsv",
+      "size_bytes": 427,
+      "sha256": "e4c4341fd487cfed5a7521a189cd85314f77df857af344c6136d4c501c831533",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC007/ses-02/sub-PC007_ses-02_scans.tsv",
+      "size_bytes": 1726,
+      "sha256": "28c2299a76fe32618b66bbd40dd5ac1871006324b73247045c65ad87b19210c7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "6660a72ed9a3818a31f978ef0be897537f9ae749ae84f8b26e64f3b41f9f5fdd",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_eeg.eeg",
+      "size_bytes": 85821120,
+      "sha256": "2d84f633c2712af8fd39117fc3d1468b082cf882cf2d2b2b106557902266efae",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "466d73e609705f04d23c2bb6d537461a656bfa756d1a958ec5c2c5947da081b1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "2fa17666b16b97486c8ec0e7cb6d260568fc2c9b8017c4c4ad2677a81ba47662",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 747,
+      "sha256": "e2ee953584bf63e6379f2b49006efebff4f21a676907fb8e848b7814ffa4a204",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/eeg/sub-PC008_ses-01_task-series_events.tsv",
+      "size_bytes": 395,
+      "sha256": "70a58a7e2ba6259190863923180f43a7705ebda2dbcb52cff67d2efe1645d298",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-01/sub-PC008_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "520ed5bf3afaed33a82a35d00e08781c4bdbdec0a1173b0c6719f34012e7b9cc",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "d4074a79540c3ae820968ff3f705457a28ae6103b587024ac83a58adc91ac788",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_eeg.eeg",
+      "size_bytes": 88725120,
+      "sha256": "e8aa850c3566ee438e22566f46bc2efbc90a0a1ad5323a5b50c85e0d942af34a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "cd309fb3c7272ed0d901b3f6f34f78ff3df12cf00cf50646eaeeb51dbc5942e5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12755,
+      "sha256": "337ad1e1d98dd7e97f3bb42cea3b625f2d4382abfedaabfb3339efdf99b158b0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 876,
+      "sha256": "84f4d0ee59ce20c408d30c646e0267132657f6093ce58bf34ce0e9d714c48726",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/eeg/sub-PC008_ses-02_task-series_events.tsv",
+      "size_bytes": 544,
+      "sha256": "029ab22240aa0a6073840cc2a0bf919e4b8a32756cf072031605f171f111db96",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC008/ses-02/sub-PC008_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "1cd3b1a10a0de0308e3ce74812e090c9401e8f48857939c04f66517b62940fd2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "164a6036c385c7d2689db5204cc5bb02de7eb98a3ffa50baded2d478a62bf214",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_eeg.eeg",
+      "size_bytes": 87178080,
+      "sha256": "7ec880c0ae0c5583c838b0b2538503e43018cb4ff3adb4bdbfff1526172b68bf",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "3b33345eef116f0d45506d8cb9ab5ba36e52ab6a9ecfe8259bbe217859eec270",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12835,
+      "sha256": "e8c73a5799dcbeaa54566cd44c3b5ecf35f43328f6be88e9fe34364105dd5a5b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 771,
+      "sha256": "8c7fda2af2d3263913a2e1331be22f28175d5ab20e0e1dd8d980f49755e9cf48",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/eeg/sub-PC009_ses-01_task-series_events.tsv",
+      "size_bytes": 426,
+      "sha256": "b6c5990bd015dab572e83aae4fcfde6d8ef0896e08dfe5c9c7cdfc4126449965",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-01/sub-PC009_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "0e4c718094ec8a91316a091e2b37e5c85d9245e6cf2166eef6dee5ecaf778fe0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "efa523013214eedfd8eb00438769b186a1ac7e71f2806e749d9b8884993b66b6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_eeg.eeg",
+      "size_bytes": 87909360,
+      "sha256": "e48a054c7577f2d0e354f260be927a13c2b5d9cd982a8d951292af9007eebcb1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "354b6128e1aea9c0cf941fa02c85ea4260f5014f9a89bc57534f926d91aee8e9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "b7e67f0fcccdee4935346744619eba9f6407640ed17ebb6cedf2ff439443c23d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "94f3c0a495ca325529cda9546cffc1390f9c73b61a7e636b961dd04f3576b0d3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/eeg/sub-PC009_ses-02_task-series_events.tsv",
+      "size_bytes": 424,
+      "sha256": "249bf84e12691b75a589d7d679cf2d50f86748f78e5fa1edd164aa236084e05f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC009/ses-02/sub-PC009_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "524a79104fe25d69e89ff3ab795615b81e36e89e9e88eab9c4224122c25f5e39",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "64883abc038ec397f10f3b9f9574e7f74cafb417dea3a1aca3262b26c7322816",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_eeg.eeg",
+      "size_bytes": 86811120,
+      "sha256": "3417bbc8b576099c44253ed1b2077461f176cf45bbb6efdedc1258a6f4213096",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "344aad0a5c75eb16278be430070db31f05ac0835eaad27bd55d4dd9b4203a898",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "989e176d4a9e184eeb6cfde2bb7b91b7a3f685f0fcf1a5f62101920e3605b31c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 877,
+      "sha256": "8f17db1308173701b98f984eb82e67bc2dbfbd986e463944e714af42f23e9ab9",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/eeg/sub-PC010_ses-01_task-series_events.tsv",
+      "size_bytes": 543,
+      "sha256": "b6b9aca7541c6ab8166ed7a9c94aca24a1703112f22624d857e3027c2f7554de",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-01/sub-PC010_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "14bcf1224202061593e9f3cc70da8e106f541fda31b3d145f6900b41bd1e5cd4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "3f0cde0e9a5626cc24968d82538c298237c67745f029a6a18d43cf475ca4a0e0",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_eeg.eeg",
+      "size_bytes": 89583120,
+      "sha256": "2f72f2daf192264175590f374ab932f8c1aa516e96bf976fcfa103b6ef820c01",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "8f1074aeb3687a750bfc1e8192d009375ae28bab753175822a23ae76e8d7ee4d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "cfe32d3705e5b5d56e2d2ae4913f93d5242948c8460a62edf87961ffc379e572",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "e27ea38243e4a2b30753af0864704043fd93428ae4a88d043b310de31b862ea6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/eeg/sub-PC010_ses-02_task-series_events.tsv",
+      "size_bytes": 424,
+      "sha256": "abe4df22d5baced59cf2a0abe9a0f183f84f585d92610d6fbe1d24fe82e55b39",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC010/ses-02/sub-PC010_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "6cd76093a6284c46682e19551f3c029fc564649b269bc67fecd9599103517649",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "164a6036c385c7d2689db5204cc5bb02de7eb98a3ffa50baded2d478a62bf214",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_eeg.eeg",
+      "size_bytes": 86885040,
+      "sha256": "4245453ccdbfaacc8f8a7383f65969cf38cd649178cd9f0463e5c3539b59feb6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "9f7284b28974598e6045ec670d5ab6ffbfef2e6310d63c2007af4d82e9a4f771",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "77670a695f9e0e3c41326d991b417bba5d684c766a6f337fab91ef21b1213de6",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 773,
+      "sha256": "e1c8a3cb6bd521526d607132dcf87dad5d6d5289839d81f410f009a8e240452c",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/eeg/sub-PC011_ses-01_task-series_events.tsv",
+      "size_bytes": 428,
+      "sha256": "f61a2eb010f7f91f3394563ac100da946ae4950ec267876f1e7b9ca6cb7dfafb",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-01/sub-PC011_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "82411d9526e18ebf8cfa4a04b272a43f69c2ccf7c28cba08d101be190232f514",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "f097262034bf5487025c60a259658a22e167a431b691a9c13e779413118c68ba",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_eeg.eeg",
+      "size_bytes": 89517120,
+      "sha256": "e789e6bb5b52b7ac0fc0e40097c3a93ab095d7487907b8b76258f2c29bdf0cbe",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "0d5d47fba73595614bd7082ee2d06fed4fa38c76cfe33fc911b941b6b023a112",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12819,
+      "sha256": "c372eb60894c67c90d69ad3577b90bc9a6a9d2f4eca4ca18c0b42f9073d40a1d",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 513,
+      "sha256": "9db710a0f1985d3d7157daa9db707132e5d756b37cc41b520b1b207ef295c42f",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/eeg/sub-PC011_ses-02_task-series_events.tsv",
+      "size_bytes": 107,
+      "sha256": "3aedee89da81c400dd52a7439188a04001d1714f1eb66a820069e5bf5f2741e5",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC011/ses-02/sub-PC011_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "48863cc1d5acee3ddf865d432d414111e3361730b64c3248d27d1177c151a5d2",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "883fcb8d5260390837ed2da0813968243292c1073d51691ef8dcb9e185e83ca3",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_eeg.eeg",
+      "size_bytes": 88717200,
+      "sha256": "6e0198e2b7260710b32864d4a5d054eeceaaea9b801a0bdd0c33415f9b63f7e7",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "8069f23780befef96fc0ff4b62f084f6d01e7483c2c99a5a18574e2720d07fba",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_eeg.vhdr",
+      "size_bytes": 12835,
+      "sha256": "8ee56040b3ed961dc4064c09d1748a09c7267b7fe308288fb549370d9d7d5001",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_eeg.vmrk",
+      "size_bytes": 772,
+      "sha256": "ed349325cc2a4133128561b189e45cf3c796717094ffc09b106c169f04ba797a",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/eeg/sub-PC012_ses-01_task-series_events.tsv",
+      "size_bytes": 426,
+      "sha256": "b31021c147c05da94720d2d9787627a8367dc6fd398c3cf57e1f543a9bee0232",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-01/sub-PC012_ses-01_scans.tsv",
+      "size_bytes": 1928,
+      "sha256": "3dc0433dda23f1e3a3026cfaa61908ca790b7d1378514ae98ec42c9ef35c8510",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_space-Other_electrodes.tsv",
+      "size_bytes": 4300,
+      "sha256": "e3a7b0d1ef36eab381e35df2fe054ce986e2b9985708c8ab31ae5ba5d5651488",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_channels.tsv",
+      "size_bytes": 5079,
+      "sha256": "b73dd6d0ed1626cf8deaf04f00f2b9ae27304f902fafaa3e2a21f9b0fb7dac5e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_eeg.eeg",
+      "size_bytes": 87872400,
+      "sha256": "d93b3fb4d7d05ecfe8cce282738c1b300cfcada822e53c77476e7974c40f7a8b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_eeg.json",
+      "size_bytes": 717,
+      "sha256": "c90d069b7876a797d86c3ce2626dc9cf617972fd34e6f350636664a614156d1b",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_eeg.vhdr",
+      "size_bytes": 12835,
+      "sha256": "edc9a63cfd70951c1dad37e94c6c630d8784253857e42065ec8867e1d16f164e",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_eeg.vmrk",
+      "size_bytes": 872,
+      "sha256": "6bb09f9fddc8bfb7d5fc5c683018749314d60fc53b359d53602e2dd144a218d1",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/eeg/sub-PC012_ses-02_task-series_events.tsv",
+      "size_bytes": 539,
+      "sha256": "f5f53a31a48e8d5ce9e9cf2649335449c7a3abaee45d2351790540026b510cb4",
+      "status": "downloaded"
+    },
+    {
+      "key": "ds006110/sub-PC012/ses-02/sub-PC012_ses-02_scans.tsv",
+      "size_bytes": 1862,
+      "sha256": "4e47ece4a8ff7d5dc119cf90790fe4c1ed7f62f08b782fb00bcc2981266f125e",
+      "status": "downloaded"
+    }
+  ]
+}
