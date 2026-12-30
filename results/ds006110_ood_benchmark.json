@@ -1,0 +1,950 @@
+{
+  "dataset_id": "ds006110",
+  "dataset_doi": "doi:10.18112/openneuro.ds006110.v1.2.2",
+  "how_to_acknowledge": "Please cite both:\n\nNovelli, L. et al. (2025). PsiConnect: A Multimodal Neuroimaging Study of Psilocybin-Induced Changes in Brain and Behaviour. https://doi.org/10.1101/2025.04.11.643415\n\nStoliker, D. et al. (2025). Psychedelics Align Brain Activity with Context. 2025. https://doi.org/10.1101/2025.03.09.642197",
+  "data_source": "REAL_OPENNEURO:ds004504+ds003969+ds006110",
+  "eeg_leakguard_provenance": {
+    "version": "0.1.0",
+    "git_sha": "213d747b87233627815467f66e9770db85862b53"
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "created_utc": "2026-12-30T14:57:42.478778+00:00",
+  "provenance": {
+    "dataset_doi": "doi:10.18112/openneuro.ds006110.v1.2.2",
+    "how_to_acknowledge": "Please cite both:\n\nNovelli, L. et al. (2025). PsiConnect: A Multimodal Neuroimaging Study of Psilocybin-Induced Changes in Brain and Behaviour. https://doi.org/10.1101/2025.04.11.643415\n\nStoliker, D. et al. (2025). Psychedelics Align Brain Activity with Context. 2025. https://doi.org/10.1101/2025.03.09.642197",
+    "n_qc_records": 96,
+    "n_recordings_with_bad_status_channels": 0,
+    "bad_status_channel_names": [],
+    "n_recordings_with_flat_channels": 0,
+    "flat_channel_names": [],
+    "n_recordings_line_freq_inferred": 0
+  },
+  "qc_summary": {
+    "n_recordings_input": 95,
+    "n_recordings_kept": 92,
+    "n_recordings_dropped": 3,
+    "n_epochs_total_before_reject": 13157,
+    "n_epochs_rejected_ptp": 792,
+    "n_epochs_kept": 12365,
+    "l_freq": 1.0,
+    "h_freq": 45.0,
+    "apply_car": true,
+    "target_sfreq": 128.0,
+    "epoch_sec": 4.0,
+    "overlap_sec": 2.0,
+    "reject_ptp_uv": 250.0,
+    "fixed_mask_reused": false,
+    "n_channels": 19
+  },
+  "metadata_csv": {
+    "path": "ds006110_epochs_meta.csv",
+    "n_rows": 12365,
+    "subsampled": false,
+    "size_bytes": 744437
+  },
+  "task_4class_audit": {
+    "status": "pass",
+    "exit_code": 0,
+    "split_exit_code": 0,
+    "n_folds": 5,
+    "subject_overlaps": {},
+    "session_overlaps": {},
+    "block_overlaps": {},
+    "single_class_splits": [],
+    "overlap_fold0": {
+      "status": "pass",
+      "exit_code": 0,
+      "cross_split_interval_overlaps": 0,
+      "max_overlap_duration": 0.0,
+      "guard_band_violations": 0
+    }
+  },
+  "task_4class_results": {
+    "BandPowerLogReg": {
+      "balanced_accuracy": {
+        "mean": 0.4175374939839441,
+        "std": 0.00841792396768776,
+        "n": 3
+      },
+      "macro_f1": {
+        "mean": 0.39200813002617113,
+        "std": 0.008841216809339622,
+        "n": 3
+      },
+      "n_samples": {
+        "mean": 12365.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_skipped_folds": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_subjects": {
+        "mean": 12.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "roc_auc": {
+        "mean": 0.6832426768592191,
+        "std": 0.004374086766601114,
+        "n": 3
+      },
+      "subject_level_acc_mean": {
+        "mean": 0.3964830281819071,
+        "std": 0.0109912749390787,
+        "n": 3
+      },
+      "subject_level_acc_std": {
+        "mean": 0.09218856669418109,
+        "std": 0.019286304672185842,
+        "n": 3
+      }
+    },
+    "LogCovTangentLogReg": {
+      "balanced_accuracy": {
+        "mean": 0.41491687924226034,
+        "std": 0.004016877629764754,
+        "n": 3
+      },
+      "macro_f1": {
+        "mean": 0.39149103910674166,
+        "std": 0.0019364504329601442,
+        "n": 3
+      },
+      "n_samples": {
+        "mean": 12365.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_skipped_folds": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_subjects": {
+        "mean": 12.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "roc_auc": {
+        "mean": 0.6616797102232125,
+        "std": 0.006331663373982439,
+        "n": 3
+      },
+      "subject_level_acc_mean": {
+        "mean": 0.39060757190459444,
+        "std": 0.0047079804363689085,
+        "n": 3
+      },
+      "subject_level_acc_std": {
+        "mean": 0.08788193558317642,
+        "std": 0.0044224882148599836,
+        "n": 3
+      }
+    }
+  },
+  "session_shift_audit": {
+    "status": "pass",
+    "exit_code": 0,
+    "split_exit_code": 0,
+    "n_folds": 5,
+    "subject_overlaps": {},
+    "session_overlaps": {},
+    "block_overlaps": {},
+    "single_class_splits": [],
+    "overlap_fold0": {
+      "status": "pass",
+      "exit_code": 0,
+      "cross_split_interval_overlaps": 0,
+      "max_overlap_duration": 0.0,
+      "guard_band_violations": 0
+    }
+  },
+  "session_shift_results": {
+    "task_matched": "resting_state",
+    "BandPowerLogReg": {
+      "balanced_accuracy": {
+        "mean": 0.6361795218587609,
+        "std": 0.029552921843894575,
+        "n": 3
+      },
+      "macro_f1": {
+        "mean": 0.6363153259409405,
+        "std": 0.02970066910218561,
+        "n": 3
+      },
+      "n_samples": {
+        "mean": 3040.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_skipped_folds": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_subjects": {
+        "mean": 12.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "roc_auc": {
+        "mean": 0.7078109328801552,
+        "std": 0.025921713183101373,
+        "n": 3
+      },
+      "subject_level_acc_mean": {
+        "mean": 0.6517546324082027,
+        "std": 0.03434746675096801,
+        "n": 3
+      },
+      "subject_level_acc_std": {
+        "mean": 0.19237981332630347,
+        "std": 0.041160951445735026,
+        "n": 3
+      }
+    },
+    "LogCovTangentLogReg": {
+      "balanced_accuracy": {
+        "mean": 0.7144183322109666,
+        "std": 0.03607218403785843,
+        "n": 3
+      },
+      "macro_f1": {
+        "mean": 0.7142073140992361,
+        "std": 0.03719766548018182,
+        "n": 3
+      },
+      "n_samples": {
+        "mean": 3040.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_skipped_folds": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "n_subjects": {
+        "mean": 12.0,
+        "std": 0.0,
+        "n": 3
+      },
+      "roc_auc": {
+        "mean": 0.7480845497860548,
+        "std": 0.04186239681921024,
+        "n": 3
+      },
+      "subject_level_acc_mean": {
+        "mean": 0.7117350469248245,
+        "std": 0.02754959463534542,
+        "n": 3
+      },
+      "subject_level_acc_std": {
+        "mean": 0.2917795928891344,
+        "std": 0.0057963062552179615,
+        "n": 3
+      }
+    }
+  },
+  "same_hardware_clinical_ood_ds004504": {
+    "regime": "same_hardware_clinical_ood_ds004504",
+    "description": "Train on AD+CN (ds004504), score unseen FTD on same Nihon Kohden EEG.",
+    "n_id_subjects": 65,
+    "n_ood_ftd_subjects": 23,
+    "n_id_epochs": 25439,
+    "n_ood_ftd_epochs": 7567,
+    "n_seed_folds": 15,
+    "log_bandpower": {
+      "knn_l2_norm": {
+        "auprc": {
+          "mean": 0.570352297324725,
+          "std": 0.03563339721203808,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.45132843762217273,
+          "std": 0.05189747329197275,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9535086560063434,
+          "std": 0.020918290668699,
+          "n": 15
+        }
+      },
+      "knn_l2_raw": {
+        "auprc": {
+          "mean": 0.6850627445373644,
+          "std": 0.04973766491580033,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.5917981005907453,
+          "std": 0.06480215294030389,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.8827981146205013,
+          "std": 0.04685686599036733,
+          "n": 15
+        }
+      },
+      "mahalanobis_ledoit_wolf": {
+        "auprc": {
+          "mean": 0.6411463141842126,
+          "std": 0.050189432949312926,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.558920336780767,
+          "std": 0.06628073247877707,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9278093476058323,
+          "std": 0.03162226549669641,
+          "n": 15
+        },
+        "shrinkage_alpha": {
+          "mean": 0.0003685885866430556,
+          "std": 8.250406946556369e-06,
+          "n": 15
+        }
+      },
+      "msp": {
+        "auprc": {
+          "mean": 0.6364386722289997,
+          "std": 0.03593292735751625,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.5535357696766035,
+          "std": 0.0553638107087311,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9350953702480066,
+          "std": 0.015049995425955542,
+          "n": 15
+        }
+      }
+    },
+    "log_cov_tangent": {
+      "knn_l2_norm": {
+        "auprc": {
+          "mean": 0.5839746609465337,
+          "std": 0.02724054642316217,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.47665375121267023,
+          "std": 0.024670705253424362,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.950618915466279,
+          "std": 0.017429905052884644,
+          "n": 15
+        }
+      },
+      "knn_l2_raw": {
+        "auprc": {
+          "mean": 0.5868814346015057,
+          "std": 0.04604622442227757,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.4952019265717649,
+          "std": 0.062217780162325306,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9665917800977931,
+          "std": 0.015679563407485105,
+          "n": 15
+        }
+      },
+      "mahalanobis_ledoit_wolf": {
+        "auprc": {
+          "mean": 0.58296310898707,
+          "std": 0.042800894393603864,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.4942338080118663,
+          "std": 0.050203667653269994,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9678252059380644,
+          "std": 0.01581973020410337,
+          "n": 15
+        },
+        "shrinkage_alpha": {
+          "mean": 0.0026121789364304546,
+          "std": 0.00015680369905227934,
+          "n": 15
+        }
+      },
+      "msp": {
+        "auprc": {
+          "mean": 0.60471423938017,
+          "std": 0.04724167999844781,
+          "n": 15
+        },
+        "auroc": {
+          "mean": 0.5034369455476786,
+          "std": 0.06892911323532891,
+          "n": 15
+        },
+        "fpr_at_95_tpr": {
+          "mean": 0.9452358926919521,
+          "std": 0.014900631744951718,
+          "n": 15
+        }
+      }
+    }
+  },
+  "same_hardware_cognitive_context_ood_ds006110": {
+    "regime": "same_hardware_cognitive_context_ood_ds006110",
+    "ood_subject_split": "held_out_test_subjects_only",
+    "description": "Train on ds006110 ses-01 Resting_state (eyes closed); score unseen tasks (Video, First_music, Guided_meditation) and ses-02 Resting_state (post-psilocybin) strictly on each fold's held-out test subjects on same BrainProducts actiCAP hardware.",
+    "n_id_subjects": 11,
+    "n_id_epochs": 1621,
+    "targets": {
+      "video_ses01_eyes_open": {
+        "n_ood_subjects": 10,
+        "n_ood_epochs": 1236,
+        "n_seed_folds": 15,
+        "log_bandpower": {
+          "knn_l2_norm": {
+            "auprc": {
+              "mean": 0.3636937181818603,
+              "std": 0.11083891694182643,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.3944615508575471,
+              "std": 0.15597908595859455,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9882364014757745,
+              "std": 0.020917361792298538,
+              "n": 15
+            }
+          },
+          "knn_l2_raw": {
+            "auprc": {
+              "mean": 0.8471679285654645,
+              "std": 0.09567623783406608,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.8756830394874621,
+              "std": 0.0840345624964708,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.4461145795944974,
+              "std": 0.15535651957647417,
+              "n": 15
+            }
+          },
+          "mahalanobis_ledoit_wolf": {
+            "auprc": {
+              "mean": 0.8475022076177066,
+              "std": 0.1069543537786217,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.8922196467121807,
+              "std": 0.0792077919294729,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.45217172850443477,
+              "std": 0.27704316106077415,
+              "n": 15
+            },
+            "shrinkage_alpha": {
+              "mean": 0.004858423244505768,
+              "std": 0.0007711405514457059,
+              "n": 15
+            }
+          }
+        }
+      },
+      "first_music_ses01": {
+        "n_ood_subjects": 11,
+        "n_ood_epochs": 1809,
+        "n_seed_folds": 15,
+        "log_bandpower": {
+          "knn_l2_norm": {
+            "auprc": {
+              "mean": 0.5042086517874426,
+              "std": 0.06440175403773367,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.44994839828182,
+              "std": 0.08418159818388771,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9551066037128855,
+              "std": 0.04112694710982779,
+              "n": 15
+            }
+          },
+          "knn_l2_raw": {
+            "auprc": {
+              "mean": 0.5718267091564532,
+              "std": 0.07678620093240526,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.5386275150944736,
+              "std": 0.08070131464755069,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.912680828559037,
+              "std": 0.08350555192590746,
+              "n": 15
+            }
+          },
+          "mahalanobis_ledoit_wolf": {
+            "auprc": {
+              "mean": 0.5658789265620012,
+              "std": 0.09108355631782068,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.5011603255075071,
+              "std": 0.08907583504424865,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.8771559483497794,
+              "std": 0.12341433718781275,
+              "n": 15
+            },
+            "shrinkage_alpha": {
+              "mean": 0.004858423244505768,
+              "std": 0.0007711405514457059,
+              "n": 15
+            }
+          }
+        }
+      },
+      "guided_meditation_ses01": {
+        "n_ood_subjects": 11,
+        "n_ood_epochs": 1625,
+        "n_seed_folds": 15,
+        "log_bandpower": {
+          "knn_l2_norm": {
+            "auprc": {
+              "mean": 0.46750322954954693,
+              "std": 0.04842796264625926,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.4542700059331278,
+              "std": 0.06995755689041062,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9702035924524114,
+              "std": 0.021974830173211002,
+              "n": 15
+            }
+          },
+          "knn_l2_raw": {
+            "auprc": {
+              "mean": 0.5069426910753663,
+              "std": 0.0375063617359643,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.5006932899550177,
+              "std": 0.0422001771756921,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9483159087366886,
+              "std": 0.04395085991016601,
+              "n": 15
+            }
+          },
+          "mahalanobis_ledoit_wolf": {
+            "auprc": {
+              "mean": 0.5266831225001776,
+              "std": 0.05860394500558455,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.49586913508897523,
+              "std": 0.07158868345076438,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9134103323123729,
+              "std": 0.05300690874328898,
+              "n": 15
+            },
+            "shrinkage_alpha": {
+              "mean": 0.004858423244505768,
+              "std": 0.0007711405514457059,
+              "n": 15
+            }
+          }
+        }
+      },
+      "resting_state_ses02_psilocybin": {
+        "n_ood_subjects": 9,
+        "n_ood_epochs": 1272,
+        "n_seed_folds": 15,
+        "log_bandpower": {
+          "knn_l2_norm": {
+            "auprc": {
+              "mean": 0.4419263251161203,
+              "std": 0.14726336895048842,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.4290238169234514,
+              "std": 0.24679279696200992,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.9209735036259297,
+              "std": 0.07545493404101049,
+              "n": 15
+            }
+          },
+          "knn_l2_raw": {
+            "auprc": {
+              "mean": 0.6408633848987473,
+              "std": 0.21110725540998643,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.673707944617104,
+              "std": 0.1677990837316992,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.693087157375957,
+              "std": 0.26345852545980936,
+              "n": 15
+            }
+          },
+          "mahalanobis_ledoit_wolf": {
+            "auprc": {
+              "mean": 0.7735419539501326,
+              "std": 0.2176412904558117,
+              "n": 15
+            },
+            "auroc": {
+              "mean": 0.8033249258070324,
+              "std": 0.16434033849274127,
+              "n": 15
+            },
+            "fpr_at_95_tpr": {
+              "mean": 0.47363223293464063,
+              "std": 0.3252499475934439,
+              "n": 15
+            },
+            "shrinkage_alpha": {
+              "mean": 0.004858423244505768,
+              "std": 0.0007711405514457059,
+              "n": 15
+            }
+          }
+        }
+      }
+    }
+  },
+  "cross_dataset_hardware_shift_control": {
+    "regime": "cross_dataset_hardware_shift_control",
+    "n_seed_folds": 15,
+    "ds004504_id_vs_ds003969_ood": {
+      "log_bandpower": {
+        "knn_l2_norm": {
+          "auprc": {
+            "mean": 0.7216208940516219,
+            "std": 0.028639624296739677,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6645192343969091,
+            "std": 0.03099160744746034,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.8339770940938694,
+            "std": 0.031271947391258825,
+            "n": 15
+          }
+        },
+        "knn_l2_raw": {
+          "auprc": {
+            "mean": 0.6868601988497528,
+            "std": 0.055387919995006016,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6687340083980441,
+            "std": 0.05264804819649565,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.9144696459315819,
+            "std": 0.07767838479395016,
+            "n": 15
+          }
+        },
+        "mahalanobis_ledoit_wolf": {
+          "auprc": {
+            "mean": 0.8709787391080315,
+            "std": 0.034148733730095554,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.8612658400889704,
+            "std": 0.03235641946765764,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.6376899468523092,
+            "std": 0.09626412314591704,
+            "n": 15
+          },
+          "shrinkage_alpha": {
+            "mean": 0.00026655185941113017,
+            "std": 1.40872375137883e-05,
+            "n": 15
+          }
+        },
+        "msp": {
+          "auprc": {
+            "mean": 0.5582391959342045,
+            "std": 0.03932989650779744,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.48067006370926124,
+            "std": 0.056439550626835026,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.9614192679092745,
+            "std": 0.016379142717447337,
+            "n": 15
+          }
+        }
+      },
+      "raw_volt_spatial_energies": {
+        "knn_l2_norm": {
+          "auprc": {
+            "mean": 0.7857664451263451,
+            "std": 0.04022127857928082,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.7370415282518616,
+            "std": 0.03776110461430928,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.7483269705816302,
+            "std": 0.06206334550743979,
+            "n": 15
+          }
+        },
+        "knn_l2_raw": {
+          "auprc": {
+            "mean": 0.6962319353834199,
+            "std": 0.05430133482123508,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6697093892345716,
+            "std": 0.05866254615137994,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.8873418669062055,
+            "std": 0.08943476318593759,
+            "n": 15
+          }
+        },
+        "mahalanobis_ledoit_wolf": {
+          "auprc": {
+            "mean": 0.7712488285074165,
+            "std": 0.05031684695316638,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.7188324396835791,
+            "std": 0.06269949042235591,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.7699902687326896,
+            "std": 0.11685194477196092,
+            "n": 15
+          },
+          "shrinkage_alpha": {
+            "mean": 0.002034630912742251,
+            "std": 0.00017084990352715686,
+            "n": 15
+          }
+        }
+      }
+    },
+    "ds004504_id_vs_ds006110_ood": {
+      "log_bandpower": {
+        "knn_l2_norm": {
+          "auprc": {
+            "mean": 0.7371834652752082,
+            "std": 0.029502315556433817,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6360304495322293,
+            "std": 0.03430318873024339,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.9074646178730288,
+            "std": 0.02794823172885884,
+            "n": 15
+          }
+        },
+        "knn_l2_raw": {
+          "auprc": {
+            "mean": 0.7709724411557768,
+            "std": 0.03990055757770924,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6347380598543076,
+            "std": 0.049101942769270164,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.8233724221593206,
+            "std": 0.07360582435035304,
+            "n": 15
+          }
+        },
+        "mahalanobis_ledoit_wolf": {
+          "auprc": {
+            "mean": 0.7958541242765176,
+            "std": 0.03248791232172692,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6785239779126185,
+            "std": 0.040779063861846945,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.8023453295592397,
+            "std": 0.04966769882194957,
+            "n": 15
+          },
+          "shrinkage_alpha": {
+            "mean": 0.00026655185941113017,
+            "std": 1.40872375137883e-05,
+            "n": 15
+          }
+        },
+        "msp": {
+          "auprc": {
+            "mean": 0.6465741154978238,
+            "std": 0.03974943447157749,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.48725247769417185,
+            "std": 0.05914998791658176,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.9484404906321605,
+            "std": 0.014883721112667942,
+            "n": 15
+          }
+        }
+      },
+      "raw_volt_spatial_energies": {
+        "knn_l2_norm": {
+          "auprc": {
+            "mean": 0.7529710090790611,
+            "std": 0.02712139739684813,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6054200596299706,
+            "std": 0.03647489371368468,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.8471222536730016,
+            "std": 0.03520825319251654,
+            "n": 15
+          }
+        },
+        "knn_l2_raw": {
+          "auprc": {
+            "mean": 0.7583483824476053,
+            "std": 0.03618439442103754,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6152360910401232,
+            "std": 0.05357657461812223,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.833735004717617,
+            "std": 0.06355167713104054,
+            "n": 15
+          }
+        },
+        "mahalanobis_ledoit_wolf": {
+          "auprc": {
+            "mean": 0.7886246135461888,
+            "std": 0.03875717306142374,
+            "n": 15
+          },
+          "auroc": {
+            "mean": 0.6526575701343273,
+            "std": 0.06620040570860973,
+            "n": 15
+          },
+          "fpr_at_95_tpr": {
+            "mean": 0.7914921148402748,
+            "std": 0.0806299853825663,
+            "n": 15
+          },
+          "shrinkage_alpha": {
+            "mean": 0.002034630912742251,
+            "std": 0.00017084990352715686,
+            "n": 15
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "created_utc": "2026-12-30T17:46:21.877801+00:00",
+  "eeg_leakguard_cli_version": "eeg-leakguard 0.2.0",
+  "eeg_leakguard_provenance": {
+    "version": "0.1.0",
+    "git_sha": "213d747b87233627815467f66e9770db85862b53"
+  },
+  "expected_contract": {
+    "clean_subject_grouped_exit_code": 0,
+    "leaked_random_epoch_exit_code": 2
+  },
+  "compression": {
+    "ds004504_epochs_meta": {
+      "original_bytes": 2130781,
+      "compressed_path": "ds004504_epochs_meta.csv.gz",
+      "compressed_bytes": 131478
+    }
+  },
+  "note": "audit-overlap uses a per-recording group key (subject|session|block) added in a temporary copy so intervals from different subjects are not conflated. ds003969_epochs_meta.csv stores the naive full-recording 60/40 temporal split (31 boundary-crossing overlaps, matching within_subject_temporal_naive_comparison). ds004504_epochs_meta.csv was gzip-compressed to ds004504_epochs_meta.csv.gz after verification to stay under the 1 MB tracked file limit.",
+  "checks": {
+    "ds004504_clean_audit_splits": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": {
+          "status": "pass",
+          "n_samples": 33006,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds004504_clean_audit_overlap": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "pass",
+          "n_windows": 33006,
+          "cross_split_interval_overlaps": 0,
+          "max_overlap_duration": 0.0,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds004504_leaked_random_epoch_audit_splits": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": {
+          "status": "fail",
+          "n_samples": 33006,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds004504_leaked_random_epoch_audit_overlap": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "fail",
+          "n_windows": 33006,
+          "cross_split_interval_overlaps": 10337,
+          "max_overlap_duration": 1.9920000000000186,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_temporal_as_cross_subject_audit_splits": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": {
+          "status": "fail",
+          "n_samples": 8906,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_temporal_within_subject_audit_splits": {
+      "exit_code": 0,
+      "status": "warn",
+      "details": {
+        "splits": {
+          "status": "warn",
+          "n_samples": 8906,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_temporal_audit_overlap": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "fail",
+          "n_windows": 8906,
+          "cross_split_interval_overlaps": 31,
+          "max_overlap_duration": 1.9920000000000186,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_subject_grouped_clean_audit_splits": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": {
+          "status": "pass",
+          "n_samples": 8906,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_subject_grouped_clean_audit_overlap": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "pass",
+          "n_windows": 8906,
+          "cross_split_interval_overlaps": 0,
+          "max_overlap_duration": 0.0,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_leaked_random_epoch_audit_splits": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": {
+          "status": "fail",
+          "n_samples": 8906,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds003969_leaked_random_epoch_audit_overlap": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "fail",
+          "n_windows": 8906,
+          "cross_split_interval_overlaps": 2787,
+          "max_overlap_duration": 1.9920000000000186,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds006110_subject_grouped_clean_audit_splits": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": {
+          "status": "pass",
+          "n_samples": 12365,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds006110_subject_grouped_clean_audit_overlap": {
+      "exit_code": 0,
+      "status": "pass",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "pass",
+          "n_windows": 12365,
+          "cross_split_interval_overlaps": 0,
+          "max_overlap_duration": 0.0,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds006110_leaked_random_epoch_audit_splits": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": {
+          "status": "fail",
+          "n_samples": 12365,
+          "n_folds": null,
+          "min_temporal_gap_observed": null
+        },
+        "overlap": null,
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    },
+    "ds006110_leaked_random_epoch_audit_overlap": {
+      "exit_code": 2,
+      "status": "fail",
+      "details": {
+        "splits": null,
+        "overlap": {
+          "status": "fail",
+          "n_windows": 12365,
+          "cross_split_interval_overlaps": 3830,
+          "max_overlap_duration": 1.9920000000001892,
+          "guard_band": 0.0,
+          "guard_band_violations": 0,
+          "exact_duplicate_pairs": 0,
+          "near_duplicate_metric": null,
+          "near_duplicate_threshold": null,
+          "near_duplicate_pairs": 0,
+          "max_cross_split_similarity": null,
+          "guard_band_curve": null
+        },
+        "n_findings": 0,
+        "finding_codes": []
+      },
+      "stderr": ""
+    }
+  }
+}
