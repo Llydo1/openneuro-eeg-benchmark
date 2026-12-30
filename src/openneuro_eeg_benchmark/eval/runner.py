@@ -60,7 +60,156 @@ DEFAULT_SEEDS: tuple[int, ...] = (42, 123, 2026)
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    tmp_path.replace(path)
+
+
+_CHECKPOINT_VERSION = 1
+
+
+def _model_checkpoint_stem(task_mode: str, proto: str, seed: int, model_name: str) -> str:
+    return f"ds004504_{task_mode}_{proto}_s{seed}_{model_name}"
+
+
+def _task_complete_path(cache_dir: Path, task_mode: str) -> Path:
+    return cache_dir / f"ds004504_{task_mode}_complete.json"
+
+
+def _save_model_checkpoint(
+    cache_dir: Path,
+    stem: str,
+    *,
+    n_samples: int,
+    n_subjects: int,
+    seeds: Sequence[int],
+    res: dict[str, Any],
+) -> None:
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    npz_path = cache_dir / f"{stem}.npz"
+    npz_tmp = cache_dir / f"{stem}.npz.tmp"
+    with npz_tmp.open("wb") as fh:
+        np.savez_compressed(
+            fh,
+            oof_preds=np.asarray(res["_oof_preds"]),
+            valid_mask=np.asarray(res["_valid_mask"], dtype=bool),
+        )
+    npz_tmp.replace(npz_path)
+
+    json_path = cache_dir / f"{stem}.json"
+    _write_json(
+        json_path,
+        {
+            "cache_version": _CHECKPOINT_VERSION,
+            "n_samples": int(n_samples),
+            "n_subjects": int(n_subjects),
+            "seeds": [int(s) for s in seeds],
+            "result": _strip_private_keys(res),
+        },
+    )
+
+
+def _load_model_checkpoint(
+    cache_dir: Path,
+    stem: str,
+    *,
+    n_samples: int,
+    n_subjects: int,
+    seeds: Sequence[int],
+) -> dict[str, Any] | None:
+    json_path = cache_dir / f"{stem}.json"
+    npz_path = cache_dir / f"{stem}.npz"
+    if not json_path.is_file() or not npz_path.is_file():
+        return None
+    try:
+        meta = json.loads(json_path.read_text(encoding="utf-8"))
+        if (
+            meta.get("cache_version") != _CHECKPOINT_VERSION
+            or meta.get("n_samples") != int(n_samples)
+            or meta.get("n_subjects") != int(n_subjects)
+            or meta.get("seeds") != [int(s) for s in seeds]
+            or not isinstance(meta.get("result"), dict)
+        ):
+            return None
+        with np.load(npz_path) as data:
+            oof_preds = np.asarray(data["oof_preds"])
+            valid_mask = np.asarray(data["valid_mask"], dtype=bool)
+        if oof_preds.shape != (n_samples,) or valid_mask.shape != (n_samples,):
+            return None
+    except Exception:
+        return None
+
+    loaded = dict(meta["result"])
+    loaded["_oof_preds"] = oof_preds
+    loaded["_valid_mask"] = valid_mask
+    return loaded
+
+
+def _save_task_complete_checkpoint(
+    cache_dir: Path,
+    task_mode: str,
+    *,
+    n_samples: int,
+    n_subjects: int,
+    seeds: Sequence[int],
+    include_dl: bool,
+    include_ablation: bool,
+    model_names: Sequence[str],
+    task_result: dict[str, Any],
+) -> None:
+    _write_json(
+        _task_complete_path(cache_dir, task_mode),
+        {
+            "cache_version": _CHECKPOINT_VERSION,
+            "task_mode": task_mode,
+            "n_samples": int(n_samples),
+            "n_subjects": int(n_subjects),
+            "seeds": [int(s) for s in seeds],
+            "include_dl": bool(include_dl),
+            "include_ablation": bool(include_ablation),
+            "model_names": list(model_names),
+            "task_result": _strip_private_keys(task_result),
+        },
+    )
+
+
+def _load_task_complete_checkpoint(
+    cache_dir: Path,
+    task_mode: str,
+    *,
+    n_samples: int,
+    n_subjects: int,
+    seeds: Sequence[int],
+    include_dl: bool,
+    include_ablation: bool,
+    model_names: Sequence[str],
+) -> dict[str, Any] | None:
+    path = _task_complete_path(cache_dir, task_mode)
+    if not path.is_file():
+        return None
+    try:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+        if (
+            meta.get("cache_version") != _CHECKPOINT_VERSION
+            or meta.get("task_mode") != task_mode
+            or meta.get("n_samples") != int(n_samples)
+            or meta.get("n_subjects") != int(n_subjects)
+            or meta.get("seeds") != [int(s) for s in seeds]
+            or meta.get("include_dl") != bool(include_dl)
+            or meta.get("include_ablation") != bool(include_ablation)
+            or meta.get("model_names") != list(model_names)
+            or not isinstance(meta.get("task_result"), dict)
+        ):
+            return None
+        loaded = dict(meta["task_result"])
+        if isinstance(loaded.get("class_names"), dict):
+            loaded["class_names"] = {
+                int(k) if str(k).isdigit() else k: v
+                for k, v in loaded["class_names"].items()
+            }
+        return loaded
+    except Exception:
+        return None
 
 
 def _eeg_leakguard_provenance() -> dict[str, Any]:
@@ -627,6 +776,8 @@ def _run_ds004504_task(
     include_dl: bool,
     fold_workers: int | None = None,
     preloaded: tuple[LoadedCohort, EpochedCohort, dict[str, Any]] | None = None,
+    cache_dir: Path | None = None,
+    use_cache: bool = False,
 ) -> dict[str, Any]:
     t_load = time.perf_counter()
     if preloaded is not None:
@@ -650,18 +801,49 @@ def _run_ds004504_task(
             t_load,
         )
     n_classes = len(cohort.class_names)
+    n_samples = int(ep_full.labels.shape[0])
+    n_subjects = len(set(ep_full.subjects.tolist()))
     n_workers = resolve_fold_workers(fold_workers)
 
     model_names = ["BandPowerLogReg", "LogCovTangentLogReg"]
     if include_dl:
         model_names.extend(["CompactEEGNet", "SpectrogramCNN"])
 
+    fold0_split_arr = np.full(n_samples, "train", dtype="<U5")
+    active_cache = cache_dir if (use_cache and cache_dir is not None) else None
+
+    if active_cache is not None:
+        cached_task = _load_task_complete_checkpoint(
+            active_cache,
+            task_mode,
+            n_samples=n_samples,
+            n_subjects=n_subjects,
+            seeds=seeds,
+            include_dl=include_dl,
+            include_ablation=include_ablation,
+            model_names=model_names,
+        )
+        if cached_task is not None:
+            folds0 = make_subject_group_cv(
+                ep_full.subjects, ep_full.labels, n_splits=5, seed=seeds[0]
+            )
+            if folds0:
+                fold0_split_arr[folds0[0][1]] = "test"
+            _log_progress(
+                f"ds004504/{task_mode}: reloaded completed task checkpoint from {active_cache}",
+                t_load,
+            )
+            cached_task["_cohort_ref"] = cohort
+            cached_task["_epoched_ref"] = ep_full
+            cached_task["_feat_ref"] = feat_full
+            cached_task["_fold0_split"] = fold0_split_arr
+            return cached_task
+
     protocol_results: dict[str, Any] = {}
     audit_logs: dict[str, Any] = {}
     oof_store: dict[str, dict[str, tuple[list[np.ndarray], list[np.ndarray]]]] = {
         proto: {m: ([], []) for m in model_names} for proto in ("random_epoch", "groupkfold_5")
     }
-    fold0_split_arr = np.full(ep_full.labels.shape[0], "train", dtype="<U5")
 
     for proto in ("random_epoch", "groupkfold_5"):
         per_model_seeds: dict[str, list[dict[str, Any]]] = {m: [] for m in model_names}
@@ -669,7 +851,7 @@ def _run_ds004504_task(
         for seed in seeds:
             if proto == "random_epoch":
                 folds = make_random_epoch_cv(
-                    ep_full.labels.shape[0], ep_full.labels, n_splits=5, seed=seed
+                    n_samples, ep_full.labels, n_splits=5, seed=seed
                 )
                 group_disjoint = False
             else:
@@ -694,29 +876,57 @@ def _run_ds004504_task(
 
             for m_name in model_names:
                 t_m = time.perf_counter()
-                res = _evaluate_cv_model(
-                    m_name,
-                    folds,
-                    ep_full,
-                    feat_full,
-                    n_classes=n_classes,
-                    group_disjoint=group_disjoint,
-                    seed=seed,
-                    occlusion_h_freq=45.0,
-                    occlusion_n_channels=19,
-                    occlusion_include_aperiodic=True,
-                    fold_workers=n_workers,
+                stem = _model_checkpoint_stem(task_mode, proto, int(seed), m_name)
+                res = (
+                    _load_model_checkpoint(
+                        active_cache,
+                        stem,
+                        n_samples=n_samples,
+                        n_subjects=n_subjects,
+                        seeds=seeds,
+                    )
+                    if active_cache is not None
+                    else None
                 )
-                worker_tag = (
-                    f" [workers={n_workers}]"
-                    if m_name in TORCH_MODEL_NAMES and n_workers > 1
-                    else ""
-                )
-                _log_progress(
-                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}"
-                    f"{worker_tag}: bal_acc={res['metrics']['balanced_accuracy']:.4f}",
-                    t_m,
-                )
+                if res is not None:
+                    _log_progress(
+                        f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}"
+                        f" [cached]: bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                        t_m,
+                    )
+                else:
+                    res = _evaluate_cv_model(
+                        m_name,
+                        folds,
+                        ep_full,
+                        feat_full,
+                        n_classes=n_classes,
+                        group_disjoint=group_disjoint,
+                        seed=seed,
+                        occlusion_h_freq=45.0,
+                        occlusion_n_channels=19,
+                        occlusion_include_aperiodic=True,
+                        fold_workers=n_workers,
+                    )
+                    if active_cache is not None:
+                        _save_model_checkpoint(
+                            active_cache,
+                            stem,
+                            n_samples=n_samples,
+                            n_subjects=n_subjects,
+                            seeds=seeds,
+                            res=res,
+                        )
+                    worker_tag = (
+                        f" [workers={n_workers}]"
+                        if m_name in TORCH_MODEL_NAMES and n_workers > 1
+                        else ""
+                    )
+                    _log_progress(
+                        f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}"
+                        f"{worker_tag}: bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                        t_m,
+                    )
                 oof_store[proto][m_name][0].append(res["_oof_preds"])
                 oof_store[proto][m_name][1].append(res["_valid_mask"])
                 per_model_seeds[m_name].append(res["metrics"])
@@ -735,7 +945,7 @@ def _run_ds004504_task(
     for m_name in model_names:
         rand_preds_list, rand_vm_list = oof_store["random_epoch"][m_name]
         grp_preds_list, grp_vm_list = oof_store["groupkfold_5"][m_name]
-        common_mask = np.ones(ep_full.labels.shape[0], dtype=bool)
+        common_mask = np.ones(n_samples, dtype=bool)
         for vm in rand_vm_list + grp_vm_list:
             common_mask &= vm
         if np.any(common_mask):
@@ -760,7 +970,7 @@ def _run_ds004504_task(
         )
         _log_progress(f"ds004504/{task_mode}: completed {len(ablations)} ablations", t_ab)
 
-    return {
+    task_result = {
         "task_mode": task_mode,
         "class_names": cohort.class_names,
         "provenance": _cohort_provenance(cohort),
@@ -769,11 +979,25 @@ def _run_ds004504_task(
         "protocols": protocol_results,
         "leakage_gap_subject_cluster_ci": leakage_gaps,
         "ablations": ablations,
-        "_cohort_ref": cohort,
-        "_epoched_ref": ep_full,
-        "_feat_ref": feat_full,
-        "_fold0_split": fold0_split_arr,
     }
+    if active_cache is not None:
+        _save_task_complete_checkpoint(
+            active_cache,
+            task_mode,
+            n_samples=n_samples,
+            n_subjects=n_subjects,
+            seeds=seeds,
+            include_dl=include_dl,
+            include_ablation=include_ablation,
+            model_names=model_names,
+            task_result=task_result,
+        )
+
+    task_result["_cohort_ref"] = cohort
+    task_result["_epoched_ref"] = ep_full
+    task_result["_feat_ref"] = feat_full
+    task_result["_fold0_split"] = fold0_split_arr
+    return task_result
 
 
 def run_ds004504_benchmark(
@@ -786,6 +1010,9 @@ def run_ds004504_benchmark(
     include_dl: bool = True,
     task_modes: Sequence[str] = ("3class", "ad_vs_cn"),
     fold_workers: int | None = None,
+    resume: bool = True,
+    checkpoint_dir: str | Path | None = None,
+    use_cache: bool | None = None,
 ) -> dict[str, Any]:
     """Run real ds004504 AD/FTD/CN and AD-vs-CN benchmark with leakage & shortcut audits."""
     valid_modes = ("3class", "ad_vs_cn")
@@ -794,6 +1021,11 @@ def run_ds004504_benchmark(
         raise ValueError(f"task_modes must be a non-empty subset of {valid_modes}, got {modes!r}.")
 
     out_dir = Path(results_dir)
+    cache_enabled = resume if use_cache is None else bool(use_cache)
+    cache_dir = (
+        Path(checkpoint_dir) if checkpoint_dir is not None else out_dir / ".bench_cache"
+    ) if cache_enabled else None
+
     tasks_out: dict[str, Any] = {}
     csv_meta: dict[str, Any] = {}
     dataset_doi = ""
@@ -814,6 +1046,8 @@ def run_ds004504_benchmark(
             include_dl=include_dl,
             fold_workers=fold_workers,
             preloaded=preloaded_arg,
+            cache_dir=cache_dir,
+            use_cache=cache_enabled,
         )
         cohort_ref = task_res.pop("_cohort_ref")
         ep_ref = task_res.pop("_epoched_ref")
@@ -1291,15 +1525,27 @@ def _run_cognitive_context_same_hw_ood(
                 f"OOD regime 2 (same_hw_cognitive_context_ds006110)/{tgt_name}: skipped", t_tgt
             )
             continue
-        X_ood = X_psi_bp[t_mask]
         suites: list[dict[str, Any]] = []
+        ood_subjects_evaluated: set[str] = set()
         for seed in seeds:
             folds = make_subject_group_cv(id_subjects, y_id_dummy, n_splits=5, seed=seed)
             for tr_idx, te_idx in folds:
+                tr_subjects = set(id_subjects[tr_idx].tolist())
+                te_subjects = set(id_subjects[te_idx].tolist())
+                ood_fold_mask = t_mask & np.isin(ep_psi.subjects, list(te_subjects))
+                if not np.any(ood_fold_mask):
+                    continue
+                ood_fold_subjects = set(ep_psi.subjects[ood_fold_mask].tolist())
+                if ood_fold_subjects & tr_subjects:
+                    raise RuntimeError(
+                        "Subject leakage detected between OOD fold and ID training fold: "
+                        f"{sorted(ood_fold_subjects & tr_subjects)}"
+                    )
+                ood_subjects_evaluated.update(ood_fold_subjects)
                 scaler = StandardScaler()
                 X_tr_s = scaler.fit_transform(X_id[tr_idx])
                 X_te_s = scaler.transform(X_id[te_idx])
-                X_ood_s = scaler.transform(X_ood)
+                X_ood_s = scaler.transform(X_psi_bp[ood_fold_mask])
                 suites.append(
                     run_ood_audit_suite(
                         X_tr_s,
@@ -1310,9 +1556,18 @@ def _run_cognitive_context_same_hw_ood(
                         ood_logits=None,
                     )
                 )
+        if not suites:
+            target_results[tgt_name] = {"status": "skipped_no_held_out_ood_epochs"}
+            _log_progress(
+                f"OOD regime 2 (same_hw_cognitive_context_ds006110)/{tgt_name}: "
+                "skipped (no held-out OOD epochs)",
+                t_tgt,
+            )
+            continue
+        eval_mask = t_mask & np.isin(ep_psi.subjects, list(ood_subjects_evaluated))
         target_results[tgt_name] = {
-            "n_ood_subjects": len(set(ep_psi.subjects[t_mask].tolist())),
-            "n_ood_epochs": int(np.count_nonzero(t_mask)),
+            "n_ood_subjects": len(ood_subjects_evaluated),
+            "n_ood_epochs": int(np.count_nonzero(eval_mask)),
             "n_seed_folds": len(suites),
             "log_bandpower": _aggregate_ood_suites(suites),
         }
@@ -1325,10 +1580,11 @@ def _run_cognitive_context_same_hw_ood(
     _log_progress("OOD regime 2 (same_hw_cognitive_context_ds006110): done", t0)
     return {
         "regime": "same_hardware_cognitive_context_ood_ds006110",
+        "ood_subject_split": "held_out_test_subjects_only",
         "description": (
             "Train on ds006110 ses-01 Resting_state (eyes closed); score unseen tasks "
             "(Video, First_music, Guided_meditation) and ses-02 Resting_state (post-psilocybin) "
-            "on same BrainProducts actiCAP hardware."
+            "strictly on each fold's held-out test subjects on same BrainProducts actiCAP hardware."
         ),
         "n_id_subjects": n_id_subj,
         "n_id_epochs": int(X_id.shape[0]),

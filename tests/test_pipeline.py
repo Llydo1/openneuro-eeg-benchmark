@@ -27,6 +27,7 @@ from openneuro_eeg_benchmark.data.downloader import (
     download_openneuro_dataset,
     is_allowed_eeg_key,
 )
+from openneuro_eeg_benchmark.eval import runner as runner_mod
 from openneuro_eeg_benchmark.eval.metrics import (
     paired_bootstrap_ci,
     run_calibration_audit,
@@ -38,7 +39,11 @@ from openneuro_eeg_benchmark.eval.parallel import (
     run_torch_folds_parallel,
     subset_ds004504_ad_vs_cn,
 )
-from openneuro_eeg_benchmark.eval.runner import _evaluate_cv_model
+from openneuro_eeg_benchmark.eval.runner import (
+    _evaluate_cv_model,
+    _run_cognitive_context_same_hw_ood,
+    run_ds004504_benchmark,
+)
 from openneuro_eeg_benchmark.features.preprocess import (
     EpochedCohort,
     extract_emg_only_bandpower,
@@ -899,3 +904,221 @@ def test_chunked_float32_channel_normalization() -> None:
     m4, s4 = _chunked_channel_mean_std(x4, axes=(0, 2, 3), chunk_size=4)
     out4 = _normalize_to_float32(x4.copy(), m4, s4, inplace=True, chunk_size=4)
     np.testing.assert_allclose(out4, ref4_norm, atol=1e-6, rtol=0.0)
+
+
+def test_cognitive_context_ood_strictly_held_out_subjects(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = np.random.default_rng(314)
+    n_subj = 10
+    ep_per_task = 6
+    n_feat = 8
+    tasks = ("resting_state", "video")
+    subj_offsets = rng.standard_normal((n_subj, n_feat)) * 20.0
+
+    subjects_list, task_list, ses_list, labels_list, feats_list = [], [], [], [], []
+    for s_i in range(n_subj):
+        s_name = f"sub-PC{s_i + 1:03d}"
+        for t_idx, t_name in enumerate(tasks):
+            shift = 0.0 if t_name == "resting_state" else 3.0
+            noise = rng.standard_normal((ep_per_task, n_feat)) * 0.5
+            feats_list.append(subj_offsets[s_i][None, :] + shift + noise)
+            subjects_list.extend([s_name] * ep_per_task)
+            task_list.extend([t_name] * ep_per_task)
+            ses_list.extend([0] * ep_per_task)
+            labels_list.extend([t_idx] * ep_per_task)
+
+    n = len(labels_list)
+    ep_psi = EpochedCohort(
+        dataset_id="ds006110",
+        task_mode="task_4class",
+        data_v=np.empty((0, 0, 0), dtype=np.float64),
+        sfreq=128.0,
+        starts=np.arange(n, dtype=np.float64) * 2.0,
+        ends=np.arange(n, dtype=np.float64) * 2.0 + 4.0,
+        timestamps=np.arange(n, dtype=np.float64) * 2.0,
+        labels=np.array(labels_list, dtype=np.int64),
+        subjects=np.array(subjects_list),
+        sessions=np.full(n, "ses-01"),
+        blocks=np.array(task_list),
+        recording_groups=np.array(
+            [f"{s}/ses-01/{t}" for s, t in zip(subjects_list, task_list, strict=True)]
+        ),
+        class_names={0: "resting_state", 1: "video"},
+        qc_summary={},
+        epoch_metadata={
+            "task_name": np.array(task_list),
+            "session_label": np.array(ses_list, dtype=np.int64),
+        },
+    )
+    X_psi_bp = np.concatenate(feats_list, axis=0)
+
+    # Verify every fold passed to run_ood_audit_suite has OOD epochs strictly matching te_subjects
+    # and strictly disjoint from train subjects.
+    id_mask = (ep_psi.epoch_metadata["session_label"] == 0) & (
+        ep_psi.epoch_metadata["task_name"] == "resting_state"
+    )
+    vid_mask = (ep_psi.epoch_metadata["session_label"] == 0) & (
+        ep_psi.epoch_metadata["task_name"] == "video"
+    )
+    id_subjects = ep_psi.subjects[id_mask]
+    y_dummy = np.zeros(int(np.count_nonzero(id_mask)), dtype=np.int64)
+    expected_folds = list(make_subject_group_cv(id_subjects, y_dummy, n_splits=5, seed=42))
+    call_idx = 0
+    real_audit = runner_mod.run_ood_audit_suite
+
+    def _checking_audit(X_tr, y_tr, X_id_te, X_ood, **kwargs):
+        nonlocal call_idx
+        tr_idx, te_idx = expected_folds[call_idx]
+        call_idx += 1
+        tr_subj = set(id_subjects[tr_idx].tolist())
+        te_subj = set(id_subjects[te_idx].tolist())
+        assert tr_subj & te_subj == set()
+        expected_mask = vid_mask & np.isin(ep_psi.subjects, list(te_subj))
+        expected_n_ood = int(np.count_nonzero(expected_mask))
+        assert X_ood.shape[0] == expected_n_ood
+        assert X_ood.shape[0] < int(np.count_nonzero(vid_mask))
+        # Exact identity check: scaled OOD rows must match held-out test subjects bit-for-bit.
+        X_id_tr = X_psi_bp[id_mask][tr_idx]
+        mean = X_id_tr.mean(axis=0)
+        std = X_id_tr.std(axis=0)
+        np.testing.assert_allclose(X_ood, (X_psi_bp[expected_mask] - mean) / std, atol=1e-12)
+        return real_audit(X_tr, y_tr, X_id_te, X_ood, **kwargs)
+
+    monkeypatch.setattr(runner_mod, "run_ood_audit_suite", _checking_audit)
+    res = _run_cognitive_context_same_hw_ood(ep_psi, X_psi_bp, seeds=(42,))
+    assert call_idx == 5
+    assert res["ood_subject_split"] == "held_out_test_subjects_only"
+    vid = res["targets"]["video_ses01_eyes_open"]
+    assert vid["n_ood_subjects"] == n_subj
+    assert vid["n_ood_epochs"] == n_subj * ep_per_task
+    assert vid["n_seed_folds"] == 5
+    assert vid["log_bandpower"]["mahalanobis_ledoit_wolf"]["auroc"]["mean"] > 0.5
+
+
+def test_ds004504_checkpoint_save_reload_and_cli_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rng = np.random.default_rng(2026)
+    raw = _make_synthetic_raw(sfreq=128.0, duration_sec=4.0)
+    subj_groups = [("AD", 0), ("FTD", 1), ("CN", 2)] * 5  # 15 subjects (5 per class)
+    ep_per_subj = 4
+    recs = [
+        LoadedRecording(
+            "ds004504",
+            f"sub-{i + 1:03d}",
+            "ses-01",
+            "eyesclosed",
+            "b1",
+            lbl,
+            grp,
+            raw,
+            128.0,
+            50.0,
+            f"p{i}",
+        )
+        for i, (grp, lbl) in enumerate(subj_groups)
+    ]
+    cohort = LoadedCohort(
+        dataset_id="ds004504",
+        task_mode="3class",
+        recordings=recs,
+        qc_records=[{"dataset_id": "ds004504", "subject": r.subject, "status": "ok"} for r in recs],
+        class_names={0: "AD", 1: "FTD", 2: "CN"},
+        dataset_doi="doi:10.18112/openneuro.ds004504.v1.0.9",
+        how_to_acknowledge="ack",
+    )
+    n = len(recs) * ep_per_subj
+    subjects = np.array([r.subject for r in recs for _ in range(ep_per_subj)])
+    labels = np.array([r.label for r in recs for _ in range(ep_per_subj)], dtype=np.int64)
+    starts = np.tile(np.arange(ep_per_subj, dtype=np.float64) * 2.0, len(recs))
+    data_v = rng.standard_normal((n, 19, 128)) * 1e-5
+    data_v[labels == 0] += 1.5e-5
+    data_v[labels == 2] -= 1.5e-5
+    ep = EpochedCohort(
+        dataset_id="ds004504",
+        task_mode="3class",
+        data_v=data_v,
+        sfreq=128.0,
+        starts=starts,
+        ends=starts + 4.0,
+        timestamps=starts,
+        labels=labels,
+        subjects=subjects,
+        sessions=np.full(n, "ses-01"),
+        blocks=np.full(n, "b1"),
+        recording_groups=np.array([f"{s}/ses-01/b1" for s in subjects]),
+        class_names={0: "AD", 1: "FTD", 2: "CN"},
+        qc_summary={"n_channels": 19, "n_epochs_kept": n},
+        kept_masks={
+            f"{i}:{r.subject}/ses-01/b1": np.ones(ep_per_subj, dtype=bool)
+            for i, r in enumerate(recs)
+        },
+        epoch_metadata={
+            "group": np.array(
+                [r.label_name[0] for r in recs for _ in range(ep_per_subj)]
+            )
+        },
+    )
+
+    monkeypatch.setattr(runner_mod, "load_bids_dataset", lambda *args, **kwargs: cohort)
+    monkeypatch.setattr(runner_mod, "assemble_epoched_cohort", lambda *args, **kwargs: ep)
+
+    # Baseline without cache.
+    res_nocache = run_ds004504_benchmark(
+        tmp_path,
+        tmp_path / "out_nocache",
+        seeds=(42, 123),
+        include_ablation=False,
+        include_dl=False,
+        use_cache=False,
+    )
+
+    # Full run with checkpointing enabled.
+    ckpt_dir = tmp_path / "ckpt"
+    res_cached = run_ds004504_benchmark(
+        tmp_path,
+        tmp_path / "out_cached",
+        seeds=(42, 123),
+        include_ablation=False,
+        include_dl=False,
+        resume=True,
+        checkpoint_dir=ckpt_dir,
+    )
+    assert (ckpt_dir / "ds004504_3class_complete.json").is_file()
+    assert (ckpt_dir / "ds004504_ad_vs_cn_complete.json").is_file()
+    assert (ckpt_dir / "ds004504_3class_random_epoch_s42_BandPowerLogReg.json").is_file()
+    assert (ckpt_dir / "ds004504_3class_random_epoch_s42_BandPowerLogReg.npz").is_file()
+
+    # Simulate restart mid-ad_vs_cn: delete task complete file + 1 model checkpoint.
+    (ckpt_dir / "ds004504_ad_vs_cn_complete.json").unlink()
+    (ckpt_dir / "ds004504_ad_vs_cn_groupkfold_5_s123_LogCovTangentLogReg.json").unlink()
+
+    eval_calls: list[tuple[str, int]] = []
+    real_eval = runner_mod._evaluate_cv_model
+
+    def _counting_eval(model_name, *args, **kwargs):
+        eval_calls.append((model_name, int(kwargs["seed"])))
+        return real_eval(model_name, *args, **kwargs)
+
+    monkeypatch.setattr(runner_mod, "_evaluate_cv_model", _counting_eval)
+    res_resumed = run_ds004504_benchmark(
+        tmp_path,
+        tmp_path / "out_resumed",
+        seeds=(42, 123),
+        include_ablation=False,
+        include_dl=False,
+        resume=True,
+        checkpoint_dir=ckpt_dir,
+    )
+    # 3class loaded instantaneously from complete checkpoint; only 1 missing ad_vs_cn model ran.
+    assert eval_calls == [("LogCovTangentLogReg", 123)]
+    assert res_resumed["tasks"] == res_cached["tasks"]
+    assert res_cached["tasks"] == res_nocache["tasks"]
+
+    # Verify CLI flags for checkpointing.
+    args = build_parser().parse_args(
+        ["benchmark-ds004504", "--checkpoint-dir", "my_ckpt", "--no-resume"]
+    )
+    assert args.checkpoint_dir == "my_ckpt"
+    assert args.no_resume is True

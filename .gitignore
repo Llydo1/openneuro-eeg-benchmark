@@ -52,3 +52,4 @@ Thumbs.db
 .vscode/
 .idea/
 .torch_cache/
+.bench_cache/

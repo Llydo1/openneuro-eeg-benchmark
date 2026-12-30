@@ -72,6 +72,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_4504.add_argument("--no-ablation", action="store_true")
     p_4504.add_argument("--no-dl", action="store_true")
+    p_4504.add_argument(
+        "--checkpoint-dir",
+        default=None,
+        help="Checkpoint directory for resumable ds004504 runs (default: <results>/.bench_cache).",
+    )
+    p_4504.add_argument(
+        "--no-resume",
+        action="store_true",
+        help="Disable loading/saving ds004504 checkpoints.",
+    )
 
     p_3969 = sub.add_parser("benchmark-ds003969", help="Run ds003969 Meditation vs Thinking.")
     _add_common_bench_args(p_3969)
@@ -128,6 +138,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             include_dl=not args.no_dl,
             task_modes=args.task_modes,
             fold_workers=args.fold_workers,
+            resume=not args.no_resume,
+            checkpoint_dir=args.checkpoint_dir,
         )
         summary_task = "3class" if "3class" in res["tasks"] else next(iter(res["tasks"]))
         _print_summary("ds004504", res["tasks"][summary_task]["leakage_gap_subject_cluster_ci"])
