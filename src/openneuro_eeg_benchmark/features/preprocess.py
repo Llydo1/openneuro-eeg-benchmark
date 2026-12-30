@@ -560,6 +560,22 @@ def _compute_aperiodic_1f_params(
     return slope, offset
 
 
+_DEFAULT_SPECTRAL_CHUNK_SIZE = 2048
+
+
+def _integrate_band_psd(
+    psd: np.ndarray, freqs: np.ndarray, f_lo: float, f_hi: float
+) -> np.ndarray:
+    mask = (freqs >= f_lo) & (freqs < f_hi)
+    n_mask = int(np.count_nonzero(mask))
+    if n_mask >= 2:
+        return _trapezoid(psd[:, :, mask], freqs[mask], axis=-1)
+    if n_mask == 1:
+        return psd[:, :, mask][:, :, 0]
+    idx = int(np.argmin(np.abs(freqs - 0.5 * (f_lo + f_hi))))
+    return psd[:, :, idx]
+
+
 def extract_log_bandpower(
     epochs_v: np.ndarray,
     sfreq: float = 128.0,
@@ -568,11 +584,13 @@ def extract_log_bandpower(
     channel_subset: str = "all_19",
     include_aperiodic: bool = True,
     include_relative: bool = False,
+    chunk_size: int = _DEFAULT_SPECTRAL_CHUNK_SIZE,
 ) -> np.ndarray:
     """Extract non-redundant per-epoch log absolute bandpower + aperiodic 1/f slope/offset.
 
     Uses half-open frequency masks ``[f_lo, f_hi)`` covering ``[1, 4)``, ``[4, 8)``,
-    ``[8, 12)``, ``[12, 30)``, and ``[30, 45)`` (when ``h_freq > 32.0``).
+    ``[8, 12)``, ``[12, 30)``, and ``[30, 45)`` (when ``h_freq > 32.0``). Processes epochs
+    in chunks along axis 0 to avoid multi-GiB ``complex128`` Welch temporaries.
     """
     arr = np.asarray(epochs_v, dtype=np.float64)
     if arr.ndim != 3:
@@ -580,46 +598,47 @@ def extract_log_bandpower(
     ch_idx = resolve_channel_indices(arr.shape[1], channel_subset)
     arr = arr[:, ch_idx, :]
 
-    n_samples = arr.shape[2]
-    nperseg = max(8, min(n_samples, int(round(sfreq * 2.0))))
-    freqs, psd = welch(arr, fs=float(sfreq), nperseg=nperseg, axis=-1)
-
+    n_epochs, n_ch, n_samples = arr.shape
     bands = active_bands(h_freq)
+    n_blocks = len(bands) * (2 if include_relative else 1) + (2 if include_aperiodic else 0)
+    out = np.empty((n_epochs, n_blocks * n_ch), dtype=np.float64)
+    if n_epochs == 0:
+        return out
+
+    nperseg = max(8, min(n_samples, int(round(sfreq * 2.0))))
     f_hi_total = min(float(h_freq), float(sfreq) * 0.5)
-    total_mask = (freqs >= 1.0) & (freqs < f_hi_total)
-    total_pow = (
-        _trapezoid(psd[:, :, total_mask], freqs[total_mask], axis=-1)
-        if np.any(total_mask)
-        else np.zeros(psd.shape[:2], dtype=np.float64)
-    )
+    step = max(1, int(chunk_size))
 
-    abs_feats: list[np.ndarray] = []
-    rel_feats: list[np.ndarray] = []
-    for _name, f_lo, f_hi in bands:
-        hi = min(f_hi, f_hi_total)
-        mask = (freqs >= f_lo) & (freqs < hi)
-        if np.count_nonzero(mask) >= 2:
-            bp = _trapezoid(psd[:, :, mask], freqs[mask], axis=-1)
-        elif np.count_nonzero(mask) == 1:
-            bp = psd[:, :, mask][:, :, 0]
-        else:
-            idx = int(np.argmin(np.abs(freqs - 0.5 * (f_lo + hi))))
-            bp = psd[:, :, idx]
-        abs_feats.append(np.log(np.maximum(bp, 0.0) + _EPS_POWER))
-        if include_relative:
-            rel_feats.append(np.maximum(bp, 0.0) / (np.maximum(total_pow, 0.0) + _EPS_POWER))
-
-    parts = list(abs_feats)
-    if include_relative:
-        parts.extend(rel_feats)
-    if include_aperiodic:
-        slope, offset = _compute_aperiodic_1f_params(
-            freqs, psd, f_lo=2.0, f_hi=min(30.0, f_hi_total)
+    for start in range(0, n_epochs, step):
+        end = min(start + step, n_epochs)
+        freqs, psd = welch(arr[start:end], fs=float(sfreq), nperseg=nperseg, axis=-1)
+        total_mask = (freqs >= 1.0) & (freqs < f_hi_total)
+        total_pow = (
+            _trapezoid(psd[:, :, total_mask], freqs[total_mask], axis=-1)
+            if np.any(total_mask)
+            else np.zeros(psd.shape[:2], dtype=np.float64)
         )
-        parts.extend([slope, offset])
 
-    feats = np.concatenate(parts, axis=1)
-    return np.ascontiguousarray(feats, dtype=np.float64)
+        abs_feats: list[np.ndarray] = []
+        rel_feats: list[np.ndarray] = []
+        for _name, f_lo, f_hi in bands:
+            hi = min(f_hi, f_hi_total)
+            bp = _integrate_band_psd(psd, freqs, f_lo, hi)
+            abs_feats.append(np.log(np.maximum(bp, 0.0) + _EPS_POWER))
+            if include_relative:
+                rel_feats.append(np.maximum(bp, 0.0) / (np.maximum(total_pow, 0.0) + _EPS_POWER))
+
+        parts = list(abs_feats)
+        if include_relative:
+            parts.extend(rel_feats)
+        if include_aperiodic:
+            slope, offset = _compute_aperiodic_1f_params(
+                freqs, psd, f_lo=2.0, f_hi=min(30.0, f_hi_total)
+            )
+            parts.extend([slope, offset])
+        out[start:end] = np.concatenate(parts, axis=1)
+
+    return np.ascontiguousarray(out, dtype=np.float64)
 
 
 def extract_emg_only_bandpower(
@@ -629,6 +648,7 @@ def extract_emg_only_bandpower(
     f_hi: float = 45.0,
     *,
     channel_subset: str = "all_19",
+    chunk_size: int = _DEFAULT_SPECTRAL_CHUNK_SIZE,
 ) -> np.ndarray:
     """Extract negative-control log absolute bandpower strictly in ``[30, 45)`` Hz."""
     arr = np.asarray(epochs_v, dtype=np.float64)
@@ -637,47 +657,56 @@ def extract_emg_only_bandpower(
     ch_idx = resolve_channel_indices(arr.shape[1], channel_subset)
     arr = arr[:, ch_idx, :]
 
-    nperseg = max(8, min(arr.shape[2], int(round(sfreq * 2.0))))
-    freqs, psd = welch(arr, fs=float(sfreq), nperseg=nperseg, axis=-1)
+    n_epochs, n_ch, n_samples = arr.shape
+    out = np.empty((n_epochs, n_ch), dtype=np.float64)
+    if n_epochs == 0:
+        return out
+
+    nperseg = max(8, min(n_samples, int(round(sfreq * 2.0))))
     hi = min(float(f_hi), float(sfreq) * 0.5)
-    mask = (freqs >= float(f_lo)) & (freqs < hi)
-    if np.count_nonzero(mask) >= 2:
-        bp = _trapezoid(psd[:, :, mask], freqs[mask], axis=-1)
-    elif np.count_nonzero(mask) == 1:
-        bp = psd[:, :, mask][:, :, 0]
-    else:
-        idx = int(np.argmin(np.abs(freqs - 0.5 * (f_lo + hi))))
-        bp = psd[:, :, idx]
-    return np.ascontiguousarray(np.log(np.maximum(bp, 0.0) + _EPS_POWER), dtype=np.float64)
+    step = max(1, int(chunk_size))
+
+    for start in range(0, n_epochs, step):
+        end = min(start + step, n_epochs)
+        freqs, psd = welch(arr[start:end], fs=float(sfreq), nperseg=nperseg, axis=-1)
+        bp = _integrate_band_psd(psd, freqs, float(f_lo), hi)
+        out[start:end] = np.log(np.maximum(bp, 0.0) + _EPS_POWER)
+
+    return np.ascontiguousarray(out, dtype=np.float64)
 
 
 def extract_raw_volt_spatial_energies(
     epochs_v: np.ndarray,
     sfreq: float = 128.0,
     h_freq: float = 45.0,
+    *,
+    chunk_size: int = _DEFAULT_SPECTRAL_CHUNK_SIZE,
 ) -> np.ndarray:
     """Extract unnormalized per-epoch band energies in Volt^2 for Volt-scale OOD audits."""
     arr = np.asarray(epochs_v, dtype=np.float64)
     if arr.ndim != 3:
         raise ValueError(f"Expected epochs shape (N, C, T), got {arr.shape}.")
-    nperseg = max(8, min(arr.shape[2], int(round(sfreq * 2.0))))
-    freqs, psd = welch(arr, fs=float(sfreq), nperseg=nperseg, axis=-1)
+
+    n_epochs, n_ch, n_samples = arr.shape
+    bands = active_bands(h_freq)
+    out = np.empty((n_epochs, len(bands) * n_ch), dtype=np.float64)
+    if n_epochs == 0:
+        return out
+
+    nperseg = max(8, min(n_samples, int(round(sfreq * 2.0))))
     f_hi_total = min(float(h_freq), float(sfreq) * 0.5)
+    step = max(1, int(chunk_size))
 
-    band_feats: list[np.ndarray] = []
-    for _name, f_lo, f_hi in active_bands(h_freq):
-        hi = min(f_hi, f_hi_total)
-        mask = (freqs >= f_lo) & (freqs < hi)
-        if np.count_nonzero(mask) >= 2:
-            bp = _trapezoid(psd[:, :, mask], freqs[mask], axis=-1)
-        elif np.count_nonzero(mask) == 1:
-            bp = psd[:, :, mask][:, :, 0]
-        else:
-            idx = int(np.argmin(np.abs(freqs - 0.5 * (f_lo + hi))))
-            bp = psd[:, :, idx]
-        band_feats.append(np.maximum(bp, 0.0))
+    for start in range(0, n_epochs, step):
+        end = min(start + step, n_epochs)
+        freqs, psd = welch(arr[start:end], fs=float(sfreq), nperseg=nperseg, axis=-1)
+        band_feats = [
+            np.maximum(_integrate_band_psd(psd, freqs, f_lo, min(f_hi, f_hi_total)), 0.0)
+            for _name, f_lo, f_hi in bands
+        ]
+        out[start:end] = np.concatenate(band_feats, axis=1)
 
-    return np.ascontiguousarray(np.concatenate(band_feats, axis=1), dtype=np.float64)
+    return np.ascontiguousarray(out, dtype=np.float64)
 
 
 def extract_log_cov_tangent(
@@ -753,6 +782,8 @@ def extract_spectrograms(
     sfreq: float = 128.0,
     h_freq: float = 45.0,
     out_shape: tuple[int, int] = (32, 32),
+    *,
+    chunk_size: int = _DEFAULT_SPECTRAL_CHUNK_SIZE,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute per-epoch 3-region STFT dB spectrograms ``(N, 3, H, W)`` and Hz axis."""
     arr = np.asarray(epochs_v, dtype=np.float64)
@@ -768,36 +799,47 @@ def extract_spectrograms(
     f_lo = 1.0
     f_hi = min(float(h_freq), float(sfreq) * 0.5)
 
-    freqs, _times, zxx = stft(arr, fs=float(sfreq), nperseg=nperseg, noverlap=noverlap, axis=-1)
-    freq_mask = (freqs >= f_lo) & (freqs <= f_hi)
-    if not np.any(freq_mask):
-        freq_mask = np.ones_like(freqs, dtype=bool)
-    f_sel = freqs[freq_mask]
-    power = (np.abs(zxx[:, :, freq_mask, :]) ** 2).astype(np.float64)
-
     out_h, out_w = int(out_shape[0]), int(out_shape[1])
     specs = np.empty((n_epochs, 3, out_h, out_w), dtype=np.float32)
+    if n_epochs == 0:
+        return specs, np.linspace(f_lo, f_hi, out_h, dtype=np.float64)
 
-    zoom_h = out_h / max(power.shape[2], 1)
-    zoom_w = out_w / max(power.shape[3], 1)
+    step = max(1, int(chunk_size))
+    freqs_hz: np.ndarray | None = None
 
-    for r_idx, ch_idxs in enumerate(regions):
-        reg_pow = power[:, list(ch_idxs), :, :].mean(axis=1)
-        reg_db = 10.0 * np.log10(np.maximum(reg_pow, 0.0) + _EPS_POWER)
-        for i in range(n_epochs):
-            resized = zoom(reg_db[i], (zoom_h, zoom_w), order=1)
-            if resized.shape != (out_h, out_w):
-                canvas = np.empty((out_h, out_w), dtype=np.float32)
-                mh = min(out_h, resized.shape[0])
-                mw = min(out_w, resized.shape[1])
-                canvas[:mh, :mw] = resized[:mh, :mw]
-                if mh < out_h:
-                    canvas[mh:, :] = canvas[mh - 1 : mh, :]
-                if mw < out_w:
-                    canvas[:, mw:] = canvas[:, mw - 1 : mw]
-                specs[i, r_idx] = canvas
-            else:
-                specs[i, r_idx] = resized.astype(np.float32)
+    for start in range(0, n_epochs, step):
+        end = min(start + step, n_epochs)
+        freqs, _times, zxx = stft(
+            arr[start:end], fs=float(sfreq), nperseg=nperseg, noverlap=noverlap, axis=-1
+        )
+        freq_mask = (freqs >= f_lo) & (freqs <= f_hi)
+        if not np.any(freq_mask):
+            freq_mask = np.ones_like(freqs, dtype=bool)
+        if freqs_hz is None:
+            f_sel = freqs[freq_mask]
+            freqs_hz = np.linspace(float(f_sel[0]), float(f_sel[-1]), out_h, dtype=np.float64)
 
-    freqs_hz = np.linspace(float(f_sel[0]), float(f_sel[-1]), out_h, dtype=np.float64)
+        power = (np.abs(zxx[:, :, freq_mask, :]) ** 2).astype(np.float64)
+        zoom_h = out_h / max(power.shape[2], 1)
+        zoom_w = out_w / max(power.shape[3], 1)
+
+        for r_idx, ch_idxs in enumerate(regions):
+            reg_pow = power[:, list(ch_idxs), :, :].mean(axis=1)
+            reg_db = 10.0 * np.log10(np.maximum(reg_pow, 0.0) + _EPS_POWER)
+            for local_i in range(end - start):
+                resized = zoom(reg_db[local_i], (zoom_h, zoom_w), order=1)
+                if resized.shape != (out_h, out_w):
+                    canvas = np.empty((out_h, out_w), dtype=np.float32)
+                    mh = min(out_h, resized.shape[0])
+                    mw = min(out_w, resized.shape[1])
+                    canvas[:mh, :mw] = resized[:mh, :mw]
+                    if mh < out_h:
+                        canvas[mh:, :] = canvas[mh - 1 : mh, :]
+                    if mw < out_w:
+                        canvas[:, mw:] = canvas[:, mw - 1 : mw]
+                    specs[start + local_i, r_idx] = canvas
+                else:
+                    specs[start + local_i, r_idx] = resized.astype(np.float32)
+
+    assert freqs_hz is not None
     return specs, freqs_hz

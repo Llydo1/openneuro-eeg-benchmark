@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gc
 import json
 import subprocess
 import time
@@ -1163,6 +1164,8 @@ def _run_clinical_same_hw_ood(
 
     ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
     ep_ftd = assemble_epoched_cohort(cohort_ftd, l_freq=1.0, h_freq=45.0, apply_car=True)
+    del cohort_id, cohort_ftd
+    gc.collect()
     if len(set(ep_id.subjects.tolist())) < 2 or len(set(ep_id.labels.tolist())) < 2:
         _log_progress(
             "OOD regime 1 (same_hw_clinical_ds004504): skipped (insufficient subjects)", t0
@@ -1173,25 +1176,33 @@ def _run_clinical_same_hw_ood(
     X_ftd_bp = extract_log_bandpower(ep_ftd.data_v, sfreq=ep_ftd.sfreq, h_freq=45.0)
     X_id_cov = extract_log_cov_tangent(ep_id.data_v, apply_car=True)
     X_ftd_cov = extract_log_cov_tangent(ep_ftd.data_v, apply_car=True)
+    id_subjects = ep_id.subjects
+    id_labels = ep_id.labels
+    n_id_subjects = len(set(id_subjects.tolist()))
+    n_ood_ftd_subjects = len(set(ep_ftd.subjects.tolist()))
+    n_id_epochs = int(id_labels.shape[0])
+    n_ood_ftd_epochs = int(ep_ftd.labels.shape[0])
+    del ep_id, ep_ftd
+    gc.collect()
 
     bp_suites: list[dict[str, Any]] = []
     cov_suites: list[dict[str, Any]] = []
     for seed in seeds:
         t_s = time.perf_counter()
-        folds = make_subject_group_cv(ep_id.subjects, ep_id.labels, n_splits=5, seed=seed)
+        folds = make_subject_group_cv(id_subjects, id_labels, n_splits=5, seed=seed)
         for fold_i, (tr_idx, te_idx) in enumerate(folds):
-            if len(set(ep_id.labels[tr_idx].tolist())) < 2:
+            if len(set(id_labels[tr_idx].tolist())) < 2:
                 continue
             lr_te = fit_predict_logreg(
-                X_id_bp[tr_idx], ep_id.labels[tr_idx], None, X_id_bp[te_idx], seed=seed + fold_i
+                X_id_bp[tr_idx], id_labels[tr_idx], None, X_id_bp[te_idx], seed=seed + fold_i
             )
             lr_ood = fit_predict_logreg(
-                X_id_bp[tr_idx], ep_id.labels[tr_idx], None, X_ftd_bp, seed=seed + fold_i
+                X_id_bp[tr_idx], id_labels[tr_idx], None, X_ftd_bp, seed=seed + fold_i
             )
             bp_suites.append(
                 run_ood_audit_suite(
                     lr_te["train_embeddings"],
-                    ep_id.labels[tr_idx],
+                    id_labels[tr_idx],
                     lr_te["test_embeddings"],
                     lr_ood["test_embeddings"],
                     id_logits=lr_te["logits"],
@@ -1200,15 +1211,15 @@ def _run_clinical_same_hw_ood(
             )
 
             lc_te = fit_predict_logreg(
-                X_id_cov[tr_idx], ep_id.labels[tr_idx], None, X_id_cov[te_idx], seed=seed + fold_i
+                X_id_cov[tr_idx], id_labels[tr_idx], None, X_id_cov[te_idx], seed=seed + fold_i
             )
             lc_ood = fit_predict_logreg(
-                X_id_cov[tr_idx], ep_id.labels[tr_idx], None, X_ftd_cov, seed=seed + fold_i
+                X_id_cov[tr_idx], id_labels[tr_idx], None, X_ftd_cov, seed=seed + fold_i
             )
             cov_suites.append(
                 run_ood_audit_suite(
                     lc_te["train_embeddings"],
-                    ep_id.labels[tr_idx],
+                    id_labels[tr_idx],
                     lc_te["test_embeddings"],
                     lc_ood["test_embeddings"],
                     id_logits=lc_te["logits"],
@@ -1223,10 +1234,10 @@ def _run_clinical_same_hw_ood(
     return {
         "regime": "same_hardware_clinical_ood_ds004504",
         "description": "Train on AD+CN (ds004504), score unseen FTD on same Nihon Kohden EEG.",
-        "n_id_subjects": len(set(ep_id.subjects.tolist())),
-        "n_ood_ftd_subjects": len(set(ep_ftd.subjects.tolist())),
-        "n_id_epochs": int(ep_id.labels.shape[0]),
-        "n_ood_ftd_epochs": int(ep_ftd.labels.shape[0]),
+        "n_id_subjects": n_id_subjects,
+        "n_ood_ftd_subjects": n_ood_ftd_subjects,
+        "n_id_epochs": n_id_epochs,
+        "n_ood_ftd_epochs": n_ood_ftd_epochs,
         "n_seed_folds": len(bp_suites),
         "log_bandpower": _aggregate_ood_suites(bp_suites),
         "log_cov_tangent": _aggregate_ood_suites(cov_suites),
@@ -1339,12 +1350,19 @@ def run_ds006110_ood_benchmark(
         "ds006110", data_root, task_mode="task_4class", max_subjects=max_subjects
     )
     ep_psi = assemble_epoched_cohort(cohort_psi, l_freq=1.0, h_freq=45.0, apply_car=True)
+    n_psi_recs = len(cohort_psi.recordings)
+    n_task_classes = len(cohort_psi.class_names)
+    prov = _cohort_provenance(cohort_psi)
+    del cohort_psi
+    gc.collect()
     X_psi_bp = extract_log_bandpower(ep_psi.data_v, sfreq=ep_psi.sfreq, h_freq=45.0)
     X_psi_cov = extract_log_cov_tangent(ep_psi.data_v, apply_car=True)
     X_psi_volt = extract_raw_volt_spatial_energies(ep_psi.data_v, sfreq=ep_psi.sfreq, h_freq=45.0)
+    ep_psi.data_v = np.empty((0, 0, 0), dtype=np.float64)
+    gc.collect()
     _log_progress(
         f"ds006110: loaded & extracted features "
-        f"({len(cohort_psi.recordings)} recs, {int(ep_psi.labels.shape[0])} epochs)",
+        f"({n_psi_recs} recs, {int(ep_psi.labels.shape[0])} epochs)",
         t_load,
     )
 
@@ -1354,7 +1372,6 @@ def run_ds006110_ood_benchmark(
     psi_task_audit: dict[str, Any] = {}
     if len(set(ep_psi.subjects.tolist())) >= 2 and len(set(ep_psi.labels.tolist())) >= 2:
         t_task = time.perf_counter()
-        n_task_classes = len(cohort_psi.class_names)
         for seed in seeds:
             folds = make_subject_group_cv(ep_psi.subjects, ep_psi.labels, n_splits=5, seed=seed)
             if seed == seeds[0]:
@@ -1403,7 +1420,7 @@ def run_ds006110_ood_benchmark(
         ep_rest = EpochedCohort(
             dataset_id=ep_psi.dataset_id,
             task_mode="resting_state_ses01_vs_ses02",
-            data_v=ep_psi.data_v[rest_mask],
+            data_v=np.empty((0, 0, 0), dtype=np.float64),
             sfreq=ep_psi.sfreq,
             starts=ep_psi.starts[rest_mask],
             ends=ep_psi.ends[rest_mask],
@@ -1478,37 +1495,43 @@ def run_ds006110_ood_benchmark(
     )
     ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
     ep_med = assemble_epoched_cohort(cohort_med, l_freq=1.0, h_freq=45.0, apply_car=True)
+    del cohort_id, cohort_med
+    gc.collect()
     X_id_bp = extract_log_bandpower(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
     X_med_bp = extract_log_bandpower(ep_med.data_v, sfreq=ep_med.sfreq, h_freq=45.0)
     X_id_volt = extract_raw_volt_spatial_energies(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
     X_med_volt = extract_raw_volt_spatial_energies(ep_med.data_v, sfreq=ep_med.sfreq, h_freq=45.0)
+    id_subjects_3c = ep_id.subjects
+    id_labels_3c = ep_id.labels
+    del ep_id, ep_med
+    gc.collect()
 
     med_bp_suites, med_volt_suites = [], []
     psi_bp_suites, psi_volt_suites = [], []
-    if len(set(ep_id.subjects.tolist())) >= 2 and len(set(ep_id.labels.tolist())) >= 2:
+    if len(set(id_subjects_3c.tolist())) >= 2 and len(set(id_labels_3c.tolist())) >= 2:
         for seed in seeds:
             t_s = time.perf_counter()
-            id_folds = make_subject_group_cv(ep_id.subjects, ep_id.labels, n_splits=5, seed=seed)
+            id_folds = make_subject_group_cv(id_subjects_3c, id_labels_3c, n_splits=5, seed=seed)
             for fold_i, (id_tr, id_te) in enumerate(id_folds):
-                if len(set(ep_id.labels[id_tr].tolist())) < 2:
+                if len(set(id_labels_3c[id_tr].tolist())) < 2:
                     continue
                 lr_id = fit_predict_logreg(
                     X_id_bp[id_tr],
-                    ep_id.labels[id_tr],
+                    id_labels_3c[id_tr],
                     None,
                     X_id_bp[id_te],
                     seed=seed + fold_i,
                 )
                 lr_med = fit_predict_logreg(
-                    X_id_bp[id_tr], ep_id.labels[id_tr], None, X_med_bp, seed=seed + fold_i
+                    X_id_bp[id_tr], id_labels_3c[id_tr], None, X_med_bp, seed=seed + fold_i
                 )
                 lr_psi = fit_predict_logreg(
-                    X_id_bp[id_tr], ep_id.labels[id_tr], None, X_psi_bp, seed=seed + fold_i
+                    X_id_bp[id_tr], id_labels_3c[id_tr], None, X_psi_bp, seed=seed + fold_i
                 )
                 med_bp_suites.append(
                     run_ood_audit_suite(
                         lr_id["train_embeddings"],
-                        ep_id.labels[id_tr],
+                        id_labels_3c[id_tr],
                         lr_id["test_embeddings"],
                         lr_med["test_embeddings"],
                         id_logits=lr_id["logits"],
@@ -1517,13 +1540,13 @@ def run_ds006110_ood_benchmark(
                 )
                 med_volt_suites.append(
                     run_ood_audit_suite(
-                        X_id_volt[id_tr], ep_id.labels[id_tr], X_id_volt[id_te], X_med_volt
+                        X_id_volt[id_tr], id_labels_3c[id_tr], X_id_volt[id_te], X_med_volt
                     )
                 )
                 psi_bp_suites.append(
                     run_ood_audit_suite(
                         lr_id["train_embeddings"],
-                        ep_id.labels[id_tr],
+                        id_labels_3c[id_tr],
                         lr_id["test_embeddings"],
                         lr_psi["test_embeddings"],
                         id_logits=lr_id["logits"],
@@ -1532,7 +1555,7 @@ def run_ds006110_ood_benchmark(
                 )
                 psi_volt_suites.append(
                     run_ood_audit_suite(
-                        X_id_volt[id_tr], ep_id.labels[id_tr], X_id_volt[id_te], X_psi_volt
+                        X_id_volt[id_tr], id_labels_3c[id_tr], X_id_volt[id_te], X_psi_volt
                     )
                 )
             _log_progress(
@@ -1559,7 +1582,6 @@ def run_ds006110_ood_benchmark(
     }
 
     csv_meta = _write_epoch_metadata_csv(out_dir / "ds006110_epochs_meta.csv", ep_psi)
-    prov = _cohort_provenance(cohort_psi)
     payload = {
         "dataset_id": "ds006110",
         "dataset_doi": prov["dataset_doi"],

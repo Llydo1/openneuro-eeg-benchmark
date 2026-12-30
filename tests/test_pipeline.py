@@ -834,3 +834,31 @@ def test_shared_memory_fold_workers_unlink_and_large_array(
     )
     np.testing.assert_array_equal(par_results[fi0]["preds"], seq0["preds"])
     np.testing.assert_allclose(par_results[fi0]["logits"], seq0["logits"], atol=0.0, rtol=0.0)
+
+
+def test_chunked_spectral_features_match_unchunked() -> None:
+    rng = np.random.default_rng(99)
+    epochs = 15e-6 * rng.standard_normal((11, 19, 512))
+
+    bp_full = extract_log_bandpower(
+        epochs, sfreq=128.0, h_freq=45.0, include_aperiodic=True, include_relative=True,
+        chunk_size=100,
+    )
+    bp_chunk = extract_log_bandpower(
+        epochs, sfreq=128.0, h_freq=45.0, include_aperiodic=True, include_relative=True,
+        chunk_size=3,
+    )
+    np.testing.assert_allclose(bp_chunk, bp_full, atol=1e-12, rtol=0.0)
+
+    emg_full = extract_emg_only_bandpower(epochs, sfreq=128.0, chunk_size=100)
+    emg_chunk = extract_emg_only_bandpower(epochs, sfreq=128.0, chunk_size=4)
+    np.testing.assert_allclose(emg_chunk, emg_full, atol=1e-12, rtol=0.0)
+
+    raw_full = extract_raw_volt_spatial_energies(epochs, sfreq=128.0, h_freq=45.0, chunk_size=100)
+    raw_chunk = extract_raw_volt_spatial_energies(epochs, sfreq=128.0, h_freq=45.0, chunk_size=3)
+    np.testing.assert_allclose(raw_chunk, raw_full, atol=1e-12, rtol=0.0)
+
+    spec_full, f_full = extract_spectrograms(epochs, sfreq=128.0, h_freq=45.0, chunk_size=100)
+    spec_chunk, f_chunk = extract_spectrograms(epochs, sfreq=128.0, h_freq=45.0, chunk_size=4)
+    np.testing.assert_allclose(spec_chunk, spec_full, atol=1e-12, rtol=0.0)
+    np.testing.assert_allclose(f_chunk, f_full, atol=1e-12, rtol=0.0)
