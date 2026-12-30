@@ -24,6 +24,12 @@ from openneuro_eeg_benchmark.eval.metrics import (
     subject_cluster_paired_bootstrap_ci,
     summarize_across_seeds,
 )
+from openneuro_eeg_benchmark.eval.parallel import (
+    TORCH_MODEL_NAMES,
+    resolve_fold_workers,
+    run_torch_folds_parallel,
+    subset_ds004504_ad_vs_cn,
+)
 from openneuro_eeg_benchmark.features.preprocess import (
     EpochedCohort,
     assemble_epoched_cohort,
@@ -196,6 +202,8 @@ def _evaluate_cv_model(
     occlusion_h_freq: float | None = None,
     occlusion_n_channels: int = 19,
     occlusion_include_aperiodic: bool = True,
+    fold_workers: int | None = None,
+    torch_threads: int | None = None,
 ) -> dict[str, Any]:
     y = epoched.labels
     subjects = epoched.subjects
@@ -211,79 +219,19 @@ def _evaluate_cv_model(
     fold_cal_audits: list[dict[str, Any]] = []
     occlusion_records: list[dict[str, Any]] = []
 
-    for fold_i, (tr_idx, te_idx) in enumerate(folds):
-        fit_idx, val_idx = _split_train_val_indices(
-            tr_idx, y, subjects, group_disjoint=group_disjoint, seed=seed + fold_i
-        )
-        if len(set(y[fit_idx].tolist())) < 2:
-            skipped_folds.append(int(fold_i))
-            continue
-
-        if model_name == "BandPowerLogReg":
-            X = features["log_bp"]
-            out = fit_predict_logreg(
-                X[fit_idx],
-                y[fit_idx],
-                X[val_idx] if len(val_idx) else None,
-                X[te_idx],
-                y_test=y[te_idx],
-                occlusion_n_channels=occlusion_n_channels,
-                occlusion_h_freq=occlusion_h_freq,
-                occlusion_include_aperiodic=occlusion_include_aperiodic,
-                seed=seed,
-            )
-            if out.get("band_occlusion") is not None:
-                occlusion_records.append(out["band_occlusion"])
-        elif model_name == "LogCovTangentLogReg":
-            X = features["log_cov"]
-            out = fit_predict_logreg(
-                X[fit_idx],
-                y[fit_idx],
-                X[val_idx] if len(val_idx) else None,
-                X[te_idx],
-                seed=seed,
-            )
-        elif model_name == "CustomFeatureLogReg":
-            X = features["custom"]
-            out = fit_predict_logreg(
-                X[fit_idx],
-                y[fit_idx],
-                X[val_idx] if len(val_idx) else None,
-                X[te_idx],
-                seed=seed,
-            )
-        elif model_name == "CompactEEGNet":
-            out = fit_predict_eegnet_torch(
-                epoched.data_v[fit_idx],
-                y[fit_idx],
-                epoched.data_v[val_idx] if len(val_idx) else None,
-                y[val_idx] if len(val_idx) else None,
-                epoched.data_v[te_idx],
-                n_classes=n_classes,
-                seed=seed + fold_i,
-            )
-        elif model_name == "SpectrogramCNN":
-            specs = features["specs"]
-            freqs_hz = features["freqs_hz"]
-            out = fit_predict_spec_cnn_with_occlusion(
-                specs[fit_idx],
-                y[fit_idx],
-                specs[val_idx] if len(val_idx) else None,
-                y[val_idx] if len(val_idx) else None,
-                specs[te_idx],
-                y[te_idx],
-                n_classes=n_classes,
-                freqs_hz=freqs_hz,
-                seed=seed + fold_i,
-            )
+    def _record_fold_output(
+        fold_i: int, val_idx: np.ndarray, te_idx: np.ndarray, out: dict[str, Any]
+    ) -> None:
+        if out.get("band_occlusion") is not None and model_name in (
+            "BandPowerLogReg",
+            "SpectrogramCNN",
+        ):
             occlusion_records.append(out["band_occlusion"])
-        else:
-            raise ValueError(f"Unknown model_name: {model_name!r}")
 
         if out["logits"].shape[1] != n_classes:
             # Handle degenerate fold where a class is missing from training fold.
             skipped_folds.append(int(fold_i))
-            continue
+            return
 
         oof_logits[te_idx] = out["logits"]
         oof_probs[te_idx] = out["probs"]
@@ -307,6 +255,92 @@ def _evaluate_cv_model(
                 val_subjects=subjects[val_idx],
             )
             fold_cal_audits.append(fold_cal)
+
+    runnable_folds: list[tuple[int, np.ndarray, np.ndarray, np.ndarray]] = []
+    for fold_i, (tr_idx, te_idx) in enumerate(folds):
+        fit_idx, val_idx = _split_train_val_indices(
+            tr_idx, y, subjects, group_disjoint=group_disjoint, seed=seed + fold_i
+        )
+        if len(set(y[fit_idx].tolist())) < 2:
+            skipped_folds.append(int(fold_i))
+            continue
+        runnable_folds.append((int(fold_i), fit_idx, val_idx, te_idx))
+
+    n_workers = resolve_fold_workers(fold_workers)
+    if n_workers > 1 and len(runnable_folds) > 1 and model_name in TORCH_MODEL_NAMES:
+        par_results = run_torch_folds_parallel(
+            model_name,
+            runnable_folds,
+            epoched,
+            features,
+            n_classes=n_classes,
+            seed=seed,
+            fold_workers=n_workers,
+            torch_threads=torch_threads,
+        )
+        for fold_i, _fit_idx, val_idx, te_idx in runnable_folds:
+            _record_fold_output(fold_i, val_idx, te_idx, par_results[fold_i])
+    else:
+        for fold_i, fit_idx, val_idx, te_idx in runnable_folds:
+            if model_name == "BandPowerLogReg":
+                X = features["log_bp"]
+                out = fit_predict_logreg(
+                    X[fit_idx],
+                    y[fit_idx],
+                    X[val_idx] if len(val_idx) else None,
+                    X[te_idx],
+                    y_test=y[te_idx],
+                    occlusion_n_channels=occlusion_n_channels,
+                    occlusion_h_freq=occlusion_h_freq,
+                    occlusion_include_aperiodic=occlusion_include_aperiodic,
+                    seed=seed,
+                )
+            elif model_name == "LogCovTangentLogReg":
+                X = features["log_cov"]
+                out = fit_predict_logreg(
+                    X[fit_idx],
+                    y[fit_idx],
+                    X[val_idx] if len(val_idx) else None,
+                    X[te_idx],
+                    seed=seed,
+                )
+            elif model_name == "CustomFeatureLogReg":
+                X = features["custom"]
+                out = fit_predict_logreg(
+                    X[fit_idx],
+                    y[fit_idx],
+                    X[val_idx] if len(val_idx) else None,
+                    X[te_idx],
+                    seed=seed,
+                )
+            elif model_name == "CompactEEGNet":
+                out = fit_predict_eegnet_torch(
+                    epoched.data_v[fit_idx],
+                    y[fit_idx],
+                    epoched.data_v[val_idx] if len(val_idx) else None,
+                    y[val_idx] if len(val_idx) else None,
+                    epoched.data_v[te_idx],
+                    n_classes=n_classes,
+                    seed=seed + fold_i,
+                )
+            elif model_name == "SpectrogramCNN":
+                specs = features["specs"]
+                freqs_hz = features["freqs_hz"]
+                out = fit_predict_spec_cnn_with_occlusion(
+                    specs[fit_idx],
+                    y[fit_idx],
+                    specs[val_idx] if len(val_idx) else None,
+                    y[val_idx] if len(val_idx) else None,
+                    specs[te_idx],
+                    y[te_idx],
+                    n_classes=n_classes,
+                    freqs_hz=freqs_hz,
+                    seed=seed + fold_i,
+                )
+            else:
+                raise ValueError(f"Unknown model_name: {model_name!r}")
+
+            _record_fold_output(fold_i, val_idx, te_idx, out)
 
     if not np.any(valid_mask):
         raise RuntimeError(
@@ -590,13 +624,32 @@ def _run_ds004504_task(
     max_subjects: int | None,
     include_ablation: bool,
     include_dl: bool,
+    fold_workers: int | None = None,
+    preloaded: tuple[LoadedCohort, EpochedCohort, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    cohort = load_bids_dataset(
-        "ds004504", data_root, task_mode=task_mode, max_subjects=max_subjects
-    )
+    t_load = time.perf_counter()
+    if preloaded is not None:
+        cohort, ep_full, feat_full = preloaded
+        _log_progress(
+            f"ds004504/{task_mode}: reused preloaded cohort "
+            f"({len(cohort.recordings)} recs, {int(ep_full.labels.shape[0])} epochs)",
+            t_load,
+        )
+    else:
+        cohort = load_bids_dataset(
+            "ds004504", data_root, task_mode=task_mode, max_subjects=max_subjects
+        )
+        ep_full = assemble_epoched_cohort(cohort, l_freq=1.0, h_freq=45.0, apply_car=True)
+        feat_full = _extract_feature_bundle(
+            ep_full, h_freq=45.0, apply_car=True, include_dl=include_dl
+        )
+        _log_progress(
+            f"ds004504/{task_mode}: loaded & extracted features "
+            f"({len(cohort.recordings)} recs, {int(ep_full.labels.shape[0])} epochs)",
+            t_load,
+        )
     n_classes = len(cohort.class_names)
-    ep_full = assemble_epoched_cohort(cohort, l_freq=1.0, h_freq=45.0, apply_car=True)
-    feat_full = _extract_feature_bundle(ep_full, h_freq=45.0, apply_car=True, include_dl=include_dl)
+    n_workers = resolve_fold_workers(fold_workers)
 
     model_names = ["BandPowerLogReg", "LogCovTangentLogReg"]
     if include_dl:
@@ -651,10 +704,16 @@ def _run_ds004504_task(
                     occlusion_h_freq=45.0,
                     occlusion_n_channels=19,
                     occlusion_include_aperiodic=True,
+                    fold_workers=n_workers,
+                )
+                worker_tag = (
+                    f" [workers={n_workers}]"
+                    if m_name in TORCH_MODEL_NAMES and n_workers > 1
+                    else ""
                 )
                 _log_progress(
-                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}: "
-                    f"bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}"
+                    f"{worker_tag}: bal_acc={res['metrics']['balanced_accuracy']:.4f}",
                     t_m,
                 )
                 oof_store[proto][m_name][0].append(res["_oof_preds"])
@@ -694,9 +753,11 @@ def _run_ds004504_task(
 
     ablations: dict[str, Any] = {}
     if include_ablation:
+        t_ab = time.perf_counter()
         ablations = _run_fixed_mask_ablations(
             cohort, ep_full, feat_full, n_classes=n_classes, seeds=seeds, include_log_cov=True
         )
+        _log_progress(f"ds004504/{task_mode}: completed {len(ablations)} ablations", t_ab)
 
     return {
         "task_mode": task_mode,
@@ -707,7 +768,9 @@ def _run_ds004504_task(
         "protocols": protocol_results,
         "leakage_gap_subject_cluster_ci": leakage_gaps,
         "ablations": ablations,
+        "_cohort_ref": cohort,
         "_epoched_ref": ep_full,
+        "_feat_ref": feat_full,
         "_fold0_split": fold0_split_arr,
     }
 
@@ -720,15 +783,27 @@ def run_ds004504_benchmark(
     max_subjects: int | None = None,
     include_ablation: bool = True,
     include_dl: bool = True,
+    task_modes: Sequence[str] = ("3class", "ad_vs_cn"),
+    fold_workers: int | None = None,
 ) -> dict[str, Any]:
     """Run real ds004504 AD/FTD/CN and AD-vs-CN benchmark with leakage & shortcut audits."""
+    valid_modes = ("3class", "ad_vs_cn")
+    modes = tuple(task_modes)
+    if not modes or any(m not in valid_modes for m in modes):
+        raise ValueError(f"task_modes must be a non-empty subset of {valid_modes}, got {modes!r}.")
+
     out_dir = Path(results_dir)
     tasks_out: dict[str, Any] = {}
     csv_meta: dict[str, Any] = {}
     dataset_doi = ""
     how_to_ack = ""
+    preloaded_3class: tuple[LoadedCohort, EpochedCohort, dict[str, Any]] | None = None
 
-    for task_mode in ("3class", "ad_vs_cn"):
+    for task_mode in modes:
+        preloaded_arg: tuple[LoadedCohort, EpochedCohort, dict[str, Any]] | None = None
+        if task_mode == "ad_vs_cn" and preloaded_3class is not None:
+            preloaded_arg = subset_ds004504_ad_vs_cn(*preloaded_3class)
+
         task_res = _run_ds004504_task(
             data_root,
             task_mode,
@@ -736,9 +811,15 @@ def run_ds004504_benchmark(
             max_subjects=max_subjects,
             include_ablation=include_ablation,
             include_dl=include_dl,
+            fold_workers=fold_workers,
+            preloaded=preloaded_arg,
         )
+        cohort_ref = task_res.pop("_cohort_ref")
         ep_ref = task_res.pop("_epoched_ref")
+        feat_ref = task_res.pop("_feat_ref")
         fold0_sp = task_res.pop("_fold0_split")
+        if task_mode == "3class" and "ad_vs_cn" in modes:
+            preloaded_3class = (cohort_ref, ep_ref, feat_ref)
         if not dataset_doi:
             dataset_doi = task_res["provenance"]["dataset_doi"]
             how_to_ack = task_res["provenance"]["how_to_acknowledge"]
@@ -759,7 +840,10 @@ def run_ds004504_benchmark(
         "metadata_csv": csv_meta,
         "tasks": tasks_out,
     }
-    _write_json(out_dir / "ds004504_benchmark.json", payload)
+    out_name = (
+        f"ds004504_{modes[0]}_benchmark.json" if len(modes) == 1 else "ds004504_benchmark.json"
+    )
+    _write_json(out_dir / out_name, payload)
     return payload
 
 
@@ -854,15 +938,23 @@ def run_ds003969_benchmark(
     max_subjects: int | None = None,
     include_ablation: bool = True,
     include_dl: bool = True,
+    fold_workers: int | None = None,
 ) -> dict[str, Any]:
     """Run real ds003969 Meditation vs Thinking benchmark with confounds & guard-band curve."""
     out_dir = Path(results_dir)
+    t_load = time.perf_counter()
     cohort = load_bids_dataset(
         "ds003969", data_root, task_mode="med_vs_think", max_subjects=max_subjects
     )
     ep_full = assemble_epoched_cohort(cohort, l_freq=1.0, h_freq=45.0, apply_car=True)
     feat_full = _extract_feature_bundle(ep_full, h_freq=45.0, apply_car=True, include_dl=include_dl)
+    _log_progress(
+        f"ds003969/med_vs_think: loaded & extracted features "
+        f"({len(cohort.recordings)} recs, {int(ep_full.labels.shape[0])} epochs)",
+        t_load,
+    )
     n_classes = 2
+    n_workers = resolve_fold_workers(fold_workers)
 
     model_names = ["BandPowerLogReg", "LogCovTangentLogReg"]
     if include_dl:
@@ -914,10 +1006,16 @@ def run_ds003969_benchmark(
                     occlusion_h_freq=45.0,
                     occlusion_n_channels=19,
                     occlusion_include_aperiodic=True,
+                    fold_workers=n_workers,
+                )
+                worker_tag = (
+                    f" [workers={n_workers}]"
+                    if m_name in TORCH_MODEL_NAMES and n_workers > 1
+                    else ""
                 )
                 _log_progress(
-                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}: "
-                    f"bal_acc={res['metrics']['balanced_accuracy']:.4f}",
+                    f"{cohort.dataset_id}/{cohort.task_mode} {proto} seed={seed} {m_name}"
+                    f"{worker_tag}: bal_acc={res['metrics']['balanced_accuracy']:.4f}",
                     t_m,
                 )
                 oof_store[proto][m_name][0].append(res["_oof_preds"])
@@ -971,7 +1069,9 @@ def run_ds003969_benchmark(
     )
 
     # Within-subject temporal split: separate-segment (primary, leak-free) vs naive full-recording.
+    t_temp = time.perf_counter()
     separate_temporal = _run_separate_segment_temporal(cohort, train_frac=0.6, seed=seeds[0])
+    _log_progress("ds003969: completed separate-segment temporal split", t_temp)
 
     temp_splits = make_within_subject_temporal_split(
         ep_full.starts, ep_full.recording_groups, train_frac=0.6
@@ -1008,9 +1108,11 @@ def run_ds003969_benchmark(
 
     ablations: dict[str, Any] = {}
     if include_ablation:
+        t_ab = time.perf_counter()
         ablations = _run_fixed_mask_ablations(
             cohort, ep_full, feat_full, n_classes=2, seeds=seeds, include_log_cov=True
         )
+        _log_progress(f"ds003969: completed {len(ablations)} ablations", t_ab)
 
     csv_meta = _write_epoch_metadata_csv(
         out_dir / "ds003969_epochs_meta.csv", ep_full, split_fold0=temp_splits
@@ -1047,6 +1149,8 @@ def _run_clinical_same_hw_ood(
     max_subjects: int | None,
 ) -> dict[str, Any]:
     """Regime 1: Same-hardware clinical OOD (ds004504 AD+CN ID -> unseen FTD OOD)."""
+    t0 = time.perf_counter()
+    _log_progress("OOD regime 1 (same_hw_clinical_ds004504): loading AD+CN and FTD")
     cohort_id = load_bids_dataset(
         "ds004504", data_root, task_mode="ad_vs_cn", max_subjects=max_subjects
     )
@@ -1054,11 +1158,15 @@ def _run_clinical_same_hw_ood(
         "ds004504", data_root, task_mode="ftd_only", max_subjects=max_subjects
     )
     if not cohort_id.recordings or not cohort_ftd.recordings:
+        _log_progress("OOD regime 1 (same_hw_clinical_ds004504): skipped (missing groups)", t0)
         return {"status": "skipped_missing_groups"}
 
     ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
     ep_ftd = assemble_epoched_cohort(cohort_ftd, l_freq=1.0, h_freq=45.0, apply_car=True)
     if len(set(ep_id.subjects.tolist())) < 2 or len(set(ep_id.labels.tolist())) < 2:
+        _log_progress(
+            "OOD regime 1 (same_hw_clinical_ds004504): skipped (insufficient subjects)", t0
+        )
         return {"status": "skipped_insufficient_subjects"}
 
     X_id_bp = extract_log_bandpower(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
@@ -1069,6 +1177,7 @@ def _run_clinical_same_hw_ood(
     bp_suites: list[dict[str, Any]] = []
     cov_suites: list[dict[str, Any]] = []
     for seed in seeds:
+        t_s = time.perf_counter()
         folds = make_subject_group_cv(ep_id.subjects, ep_id.labels, n_splits=5, seed=seed)
         for fold_i, (tr_idx, te_idx) in enumerate(folds):
             if len(set(ep_id.labels[tr_idx].tolist())) < 2:
@@ -1106,7 +1215,11 @@ def _run_clinical_same_hw_ood(
                     ood_logits=lc_ood["logits"],
                 )
             )
+        _log_progress(f"OOD regime 1 (same_hw_clinical_ds004504): finished seed={seed}", t_s)
 
+    _log_progress(
+        f"OOD regime 1 (same_hw_clinical_ds004504): done ({len(bp_suites)} seed-folds)", t0
+    )
     return {
         "regime": "same_hardware_clinical_ood_ds004504",
         "description": "Train on AD+CN (ds004504), score unseen FTD on same Nihon Kohden EEG.",
@@ -1127,9 +1240,15 @@ def _run_cognitive_context_same_hw_ood(
     seeds: Sequence[int],
 ) -> dict[str, Any]:
     """Regime 2: Same-hardware cognitive-context OOD on ds006110 (Resting_state ses-01 ID)."""
+    t0 = time.perf_counter()
+    _log_progress("OOD regime 2 (same_hw_cognitive_context_ds006110): starting")
     task_names = ep_psi.epoch_metadata.get("task_name", np.array([]))
     ses_labels = ep_psi.epoch_metadata.get("session_label", np.array([]))
     if task_names.size != ep_psi.labels.size or ses_labels.size != ep_psi.labels.size:
+        _log_progress(
+            "OOD regime 2 (same_hw_cognitive_context_ds006110): skipped (missing task metadata)",
+            t0,
+        )
         return {"status": "skipped_missing_task_metadata"}
 
     id_mask = (ses_labels == 0) & (task_names == "resting_state")
@@ -1143,6 +1262,10 @@ def _run_cognitive_context_same_hw_ood(
     id_subjects = ep_psi.subjects[id_mask]
     n_id_subj = len(set(id_subjects.tolist()))
     if n_id_subj < 2:
+        _log_progress(
+            "OOD regime 2 (same_hw_cognitive_context_ds006110): skipped (insufficient ID subj)",
+            t0,
+        )
         return {"status": "skipped_insufficient_id_subjects", "n_id_subjects": n_id_subj}
 
     X_id = X_psi_bp[id_mask]
@@ -1150,8 +1273,12 @@ def _run_cognitive_context_same_hw_ood(
 
     target_results: dict[str, Any] = {}
     for tgt_name, t_mask in targets.items():
+        t_tgt = time.perf_counter()
         if not np.any(t_mask):
             target_results[tgt_name] = {"status": "skipped_no_epochs"}
+            _log_progress(
+                f"OOD regime 2 (same_hw_cognitive_context_ds006110)/{tgt_name}: skipped", t_tgt
+            )
             continue
         X_ood = X_psi_bp[t_mask]
         suites: list[dict[str, Any]] = []
@@ -1178,7 +1305,13 @@ def _run_cognitive_context_same_hw_ood(
             "n_seed_folds": len(suites),
             "log_bandpower": _aggregate_ood_suites(suites),
         }
+        _log_progress(
+            f"OOD regime 2 (same_hw_cognitive_context_ds006110)/{tgt_name}: "
+            f"done ({len(suites)} seed-folds)",
+            t_tgt,
+        )
 
+    _log_progress("OOD regime 2 (same_hw_cognitive_context_ds006110): done", t0)
     return {
         "regime": "same_hardware_cognitive_context_ood_ds006110",
         "description": (
@@ -1201,6 +1334,7 @@ def run_ds006110_ood_benchmark(
 ) -> dict[str, Any]:
     """Run all 3 real-EEG OOD regimes plus ds006110 task-matched session & 4-class decoding."""
     out_dir = Path(results_dir)
+    t_load = time.perf_counter()
     cohort_psi = load_bids_dataset(
         "ds006110", data_root, task_mode="task_4class", max_subjects=max_subjects
     )
@@ -1208,12 +1342,18 @@ def run_ds006110_ood_benchmark(
     X_psi_bp = extract_log_bandpower(ep_psi.data_v, sfreq=ep_psi.sfreq, h_freq=45.0)
     X_psi_cov = extract_log_cov_tangent(ep_psi.data_v, apply_car=True)
     X_psi_volt = extract_raw_volt_spatial_energies(ep_psi.data_v, sfreq=ep_psi.sfreq, h_freq=45.0)
+    _log_progress(
+        f"ds006110: loaded & extracted features "
+        f"({len(cohort_psi.recordings)} recs, {int(ep_psi.labels.shape[0])} epochs)",
+        t_load,
+    )
 
     # Task-4class decoding within ds006110 under subject-grouped CV.
     psi_task_bp_seeds: list[dict[str, Any]] = []
     psi_task_cov_seeds: list[dict[str, Any]] = []
     psi_task_audit: dict[str, Any] = {}
     if len(set(ep_psi.subjects.tolist())) >= 2 and len(set(ep_psi.labels.tolist())) >= 2:
+        t_task = time.perf_counter()
         n_task_classes = len(cohort_psi.class_names)
         for seed in seeds:
             folds = make_subject_group_cv(ep_psi.subjects, ep_psi.labels, n_splits=5, seed=seed)
@@ -1246,6 +1386,7 @@ def run_ds006110_ood_benchmark(
             )
             psi_task_bp_seeds.append(r_bp["metrics"])
             psi_task_cov_seeds.append(r_cov["metrics"])
+        _log_progress("ds006110/task_4class: finished decoding", t_task)
 
     # Task-matched resting_state session shift (ses-01 vs ses-02 psilocybin).
     task_names = ep_psi.epoch_metadata.get("task_name", np.array([]))
@@ -1258,6 +1399,7 @@ def run_ds006110_ood_benchmark(
         and len(set(ep_psi.subjects[rest_mask].tolist())) >= 2
         and len(set(ses_labels[rest_mask].tolist())) >= 2
     ):
+        t_ss = time.perf_counter()
         ep_rest = EpochedCohort(
             dataset_id=ep_psi.dataset_id,
             task_mode="resting_state_ses01_vs_ses02",
@@ -1315,6 +1457,7 @@ def run_ds006110_ood_benchmark(
             "BandPowerLogReg": summarize_across_seeds(ss_bp),
             "LogCovTangentLogReg": summarize_across_seeds(ss_cov),
         }
+        _log_progress("ds006110/session_shift: finished resting_state ses-01 vs ses-02", t_ss)
     else:
         session_shift_results = {"status": "skipped_insufficient_matched_resting_state"}
 
@@ -1325,6 +1468,8 @@ def run_ds006110_ood_benchmark(
     cognitive_ood = _run_cognitive_context_same_hw_ood(ep_psi, X_psi_bp, seeds=seeds)
 
     # Regime 3: Cross-dataset hardware-shift control (all 3 seeds x 5 folds).
+    t_reg3 = time.perf_counter()
+    _log_progress("OOD regime 3 (cross_dataset_hardware_shift_control): loading cohorts")
     cohort_id = load_bids_dataset(
         "ds004504", data_root, task_mode="3class", max_subjects=max_subjects
     )
@@ -1342,6 +1487,7 @@ def run_ds006110_ood_benchmark(
     psi_bp_suites, psi_volt_suites = [], []
     if len(set(ep_id.subjects.tolist())) >= 2 and len(set(ep_id.labels.tolist())) >= 2:
         for seed in seeds:
+            t_s = time.perf_counter()
             id_folds = make_subject_group_cv(ep_id.subjects, ep_id.labels, n_splits=5, seed=seed)
             for fold_i, (id_tr, id_te) in enumerate(id_folds):
                 if len(set(ep_id.labels[id_tr].tolist())) < 2:
@@ -1389,6 +1535,15 @@ def run_ds006110_ood_benchmark(
                         X_id_volt[id_tr], ep_id.labels[id_tr], X_id_volt[id_te], X_psi_volt
                     )
                 )
+            _log_progress(
+                f"OOD regime 3 (cross_dataset_hardware_shift_control): finished seed={seed}", t_s
+            )
+
+    _log_progress(
+        f"OOD regime 3 (cross_dataset_hardware_shift_control): done "
+        f"({len(med_bp_suites)} seed-folds)",
+        t_reg3,
+    )
 
     cross_dataset_control = {
         "regime": "cross_dataset_hardware_shift_control",
@@ -1439,6 +1594,7 @@ def run_all_benchmarks(
     max_subjects: int | None = None,
     include_ablation: bool = True,
     include_dl: bool = True,
+    fold_workers: int | None = None,
 ) -> dict[str, Any]:
     """Run all three real OpenNeuro benchmarks (ds004504, ds003969, ds006110)."""
     r1 = run_ds004504_benchmark(
@@ -1448,6 +1604,7 @@ def run_all_benchmarks(
         max_subjects=max_subjects,
         include_ablation=include_ablation,
         include_dl=include_dl,
+        fold_workers=fold_workers,
     )
     r2 = run_ds003969_benchmark(
         data_root,
@@ -1456,6 +1613,7 @@ def run_all_benchmarks(
         max_subjects=max_subjects,
         include_ablation=include_ablation,
         include_dl=include_dl,
+        fold_workers=fold_workers,
     )
     r3 = run_ds006110_ood_benchmark(
         data_root,

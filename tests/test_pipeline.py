@@ -9,8 +9,11 @@ import mne
 import numpy as np
 import pytest
 
+from openneuro_eeg_benchmark.cli import build_parser
 from openneuro_eeg_benchmark.data.bids_loader import (
     CANONICAL_19_CHANNELS,
+    LoadedCohort,
+    LoadedRecording,
     _extract_participant_meta,
     harmonize_raw_channels,
     load_bids_dataset,
@@ -29,7 +32,13 @@ from openneuro_eeg_benchmark.eval.metrics import (
     run_ood_audit_suite,
     subject_cluster_paired_bootstrap_ci,
 )
+from openneuro_eeg_benchmark.eval.parallel import (
+    resolve_fold_workers,
+    subset_ds004504_ad_vs_cn,
+)
+from openneuro_eeg_benchmark.eval.runner import _evaluate_cv_model
 from openneuro_eeg_benchmark.features.preprocess import (
+    EpochedCohort,
     extract_emg_only_bandpower,
     extract_log_bandpower,
     extract_log_cov_tangent,
@@ -541,3 +550,188 @@ def test_metrics_cluster_bootstrap_calibration_and_ood_suite() -> None:
     )
     assert set(ood.keys()) == {"mahalanobis_ledoit_wolf", "knn_l2_norm", "knn_l2_raw", "msp"}
     assert ood["mahalanobis_ledoit_wolf"]["auroc"] > 0.9
+
+
+def test_fold_workers_determinism_eegnet_and_speccnn(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENNEURO_TORCH_THREADS", "2")
+    assert resolve_fold_workers(None) == 1
+    assert resolve_fold_workers(4) == 4
+    monkeypatch.setenv("OPENNEURO_FOLD_WORKERS", "3")
+    assert resolve_fold_workers(None) == 3
+    monkeypatch.delenv("OPENNEURO_FOLD_WORKERS")
+
+    rng = np.random.default_rng(7)
+    n_subj = 6
+    ep_per_subj = 8
+    n = n_subj * ep_per_subj
+    subjects = np.array([f"sub-{i:02d}" for i in range(n_subj) for _ in range(ep_per_subj)])
+    labels = np.array([i % 2 for i in range(n_subj) for _ in range(ep_per_subj)], dtype=np.int64)
+    data_v = rng.standard_normal((n, 19, 128)).astype(np.float64) * 1e-5
+    data_v[labels == 1] += 2.5e-5
+    specs = rng.standard_normal((n, 3, 32, 32)).astype(np.float32)
+    specs[labels == 1, :, :12, :] += 2.0
+    freqs_hz = np.linspace(1.0, 45.0, 32)
+    starts = np.tile(np.arange(ep_per_subj, dtype=np.float64) * 2.0, n_subj)
+
+    epoched = EpochedCohort(
+        dataset_id="ds004504",
+        task_mode="ad_vs_cn",
+        data_v=data_v,
+        sfreq=128.0,
+        starts=starts,
+        ends=starts + 4.0,
+        timestamps=starts,
+        labels=labels,
+        subjects=subjects,
+        sessions=np.full(n, "ses-01"),
+        blocks=np.full(n, "task-eyesclosed"),
+        recording_groups=np.array([f"{s}/ses-01/task-eyesclosed" for s in subjects]),
+        class_names={0: "CN", 1: "AD"},
+        qc_summary={},
+    )
+    folds = make_subject_group_cv(subjects, labels, n_splits=3, seed=42)
+    feats = {"specs": specs, "freqs_hz": freqs_hz}
+
+    for model_name in ("CompactEEGNet", "SpectrogramCNN"):
+        res_seq = _evaluate_cv_model(
+            model_name,
+            folds,
+            epoched,
+            feats,
+            n_classes=2,
+            group_disjoint=True,
+            seed=42,
+            fold_workers=1,
+            torch_threads=2,
+        )
+        res_par = _evaluate_cv_model(
+            model_name,
+            folds,
+            epoched,
+            feats,
+            n_classes=2,
+            group_disjoint=True,
+            seed=42,
+            fold_workers=2,
+            torch_threads=2,
+        )
+        np.testing.assert_array_equal(res_seq["_valid_mask"], res_par["_valid_mask"])
+        np.testing.assert_array_equal(res_seq["_oof_preds"], res_par["_oof_preds"])
+        assert res_seq["metrics"]["balanced_accuracy"] == pytest.approx(
+            res_par["metrics"]["balanced_accuracy"], abs=1e-12
+        )
+        assert res_seq["fold_balanced_accuracies"] == pytest.approx(
+            res_par["fold_balanced_accuracies"], abs=1e-12
+        )
+        # CompactEEGNet slices are cast to float32 before IPC pickling (~3e-4 logit drift);
+        # SpectrogramCNN inputs are already float32 so sequential and parallel match bit-for-bit.
+        tol = 5e-4 if model_name == "CompactEEGNet" else 1e-12
+        assert res_seq["calibration_oof"]["nll"] == pytest.approx(
+            res_par["calibration_oof"]["nll"], abs=tol
+        )
+        assert res_seq["calibration_oof"]["brier_score"] == pytest.approx(
+            res_par["calibration_oof"]["brier_score"], abs=tol
+        )
+
+
+def test_subset_ds004504_ad_vs_cn_and_cli_args() -> None:
+    raw = _make_synthetic_raw(sfreq=128.0, duration_sec=4.0)
+    recs = [
+        LoadedRecording(
+            "ds004504", "sub-01", "ses-01", "eyesclosed", "b1", 0, "AD", raw, 128.0, 50.0, "a"
+        ),
+        LoadedRecording(
+            "ds004504", "sub-02", "ses-01", "eyesclosed", "b1", 1, "FTD", raw, 128.0, 50.0, "b"
+        ),
+        LoadedRecording(
+            "ds004504", "sub-03", "ses-01", "eyesclosed", "b1", 2, "CN", raw, 128.0, 50.0, "c"
+        ),
+    ]
+    cohort = LoadedCohort(
+        dataset_id="ds004504",
+        task_mode="3class",
+        recordings=recs,
+        qc_records=[
+            {
+                "dataset_id": "ds004504",
+                "subject": "sub-01",
+                "status": "ok",
+                "bad_status_channels": ["Fp1"],
+            },
+            {
+                "dataset_id": "ds004504",
+                "subject": "sub-02",
+                "status": "ok",
+                "bad_status_channels": ["O1"],
+            },
+            {
+                "dataset_id": "ds004504",
+                "subject": "sub-03",
+                "status": "ok",
+                "bad_status_channels": [],
+            },
+        ],
+        class_names={0: "AD", 1: "FTD", 2: "CN"},
+        dataset_doi="doi:10.18112/openneuro.ds004504.v1.0.9",
+        how_to_acknowledge="ack",
+    )
+    rng = np.random.default_rng(0)
+    ep = EpochedCohort(
+        dataset_id="ds004504",
+        task_mode="3class",
+        data_v=rng.standard_normal((6, 19, 64)),
+        sfreq=128.0,
+        starts=np.arange(6, dtype=np.float64),
+        ends=np.arange(6, dtype=np.float64) + 4.0,
+        timestamps=np.arange(6, dtype=np.float64),
+        labels=np.array([0, 0, 1, 1, 2, 2], dtype=np.int64),
+        subjects=np.array(["sub-01", "sub-01", "sub-02", "sub-02", "sub-03", "sub-03"]),
+        sessions=np.full(6, "ses-01"),
+        blocks=np.full(6, "b1"),
+        recording_groups=np.array([f"sub-0{i}/ses-01/b1" for i in (1, 1, 2, 2, 3, 3)]),
+        class_names={0: "AD", 1: "FTD", 2: "CN"},
+        qc_summary={"n_channels": 19},
+        kept_masks={
+            "0:sub-01/ses-01/b1": np.array([True, True, False]),
+            "1:sub-02/ses-01/b1": np.array([True, True]),
+            "2:sub-03/ses-01/b1": np.array([True, True, True]),
+        },
+        epoch_metadata={"group": np.array(["A", "A", "F", "F", "C", "C"])},
+    )
+    feats = {
+        "log_bp": np.arange(12, dtype=np.float64).reshape(6, 2),
+        "log_cov": np.arange(18, dtype=np.float64).reshape(6, 3),
+        "specs": np.zeros((6, 3, 8, 8), dtype=np.float32),
+        "freqs_hz": np.linspace(1.0, 45.0, 8),
+    }
+
+    c_sub, ep_sub, f_sub = subset_ds004504_ad_vs_cn(cohort, ep, feats)
+    assert c_sub.task_mode == "ad_vs_cn"
+    assert c_sub.class_names == {0: "CN", 1: "AD"}
+    assert [r.subject for r in c_sub.recordings] == ["sub-01", "sub-03"]
+    assert [r.label for r in c_sub.recordings] == [1, 0]
+    assert set(ep_sub.kept_masks.keys()) == {"0:sub-01/ses-01/b1", "1:sub-03/ses-01/b1"}
+    np.testing.assert_array_equal(ep_sub.labels, np.array([1, 1, 0, 0]))
+    assert ep_sub.qc_summary["n_epochs_total_before_reject"] == 6
+    assert ep_sub.qc_summary["n_epochs_kept"] == 4
+    assert ep_sub.qc_summary["n_epochs_rejected_ptp"] == 2
+    assert f_sub["log_bp"].shape == (4, 2)
+    assert f_sub["specs"].shape == (4, 3, 8, 8)
+    ftd_qc = [q for q in c_sub.qc_records if q["subject"] == "sub-02"]
+    assert ftd_qc == [
+        {
+            "dataset_id": "ds004504",
+            "subject": "sub-02",
+            "session": None,
+            "task": None,
+            "path": None,
+            "status": "skipped",
+            "reason": "excluded_group:F",
+        }
+    ]
+
+    args = build_parser().parse_args(
+        ["benchmark-ds004504", "--fold-workers", "5", "--task-modes", "ad_vs_cn"]
+    )
+    assert args.fold_workers == 5
+    assert args.task_modes == ["ad_vs_cn"]

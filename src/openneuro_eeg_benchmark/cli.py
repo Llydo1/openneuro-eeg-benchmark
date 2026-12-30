@@ -32,6 +32,12 @@ def _add_common_bench_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Optional cap on subjects per dataset for smoke runs.",
     )
+    parser.add_argument(
+        "--fold-workers",
+        type=int,
+        default=None,
+        help="Parallel workers for PyTorch CV folds (env: OPENNEURO_FOLD_WORKERS, default: 1).",
+    )
 
 
 def _print_summary(title: str, payload: dict) -> None:
@@ -57,6 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_4504 = sub.add_parser("benchmark-ds004504", help="Run ds004504 AD/FTD/CN benchmark.")
     _add_common_bench_args(p_4504)
+    p_4504.add_argument(
+        "--task-modes",
+        nargs="+",
+        choices=("3class", "ad_vs_cn"),
+        default=["3class", "ad_vs_cn"],
+        help="Task modes to evaluate (default: 3class ad_vs_cn).",
+    )
     p_4504.add_argument("--no-ablation", action="store_true")
     p_4504.add_argument("--no-dl", action="store_true")
 
@@ -113,8 +126,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_subjects=args.max_subjects,
             include_ablation=not args.no_ablation,
             include_dl=not args.no_dl,
+            task_modes=args.task_modes,
+            fold_workers=args.fold_workers,
         )
-        _print_summary("ds004504", res["tasks"]["3class"]["leakage_gap_subject_cluster_ci"])
+        summary_task = "3class" if "3class" in res["tasks"] else next(iter(res["tasks"]))
+        _print_summary("ds004504", res["tasks"][summary_task]["leakage_gap_subject_cluster_ci"])
         return 0
 
     if args.command == "benchmark-ds003969":
@@ -125,6 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_subjects=args.max_subjects,
             include_ablation=not args.no_ablation,
             include_dl=not args.no_dl,
+            fold_workers=args.fold_workers,
         )
         _print_summary("ds003969", res["within_subject_temporal"]["metrics"])
         return 0
@@ -147,6 +164,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_subjects=args.max_subjects,
             include_ablation=not args.no_ablation,
             include_dl=not args.no_dl,
+            fold_workers=args.fold_workers,
         )
         _print_summary("run-all", {"completed_datasets": ["ds004504", "ds003969", "ds006110"]})
         return 0

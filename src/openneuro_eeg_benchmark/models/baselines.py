@@ -512,6 +512,10 @@ def fit_predict_eegnet_torch(
         else None
     )
 
+    torch, _nn, _F, _ = _require_torch()
+    torch.manual_seed(int(seed))
+    np.random.seed(int(seed))
+
     n_channels, n_samples = tr.shape[1], tr.shape[2]
     model = CompactEEGNet(n_channels=n_channels, n_samples=n_samples, n_classes=int(n_classes))
     out = _train_torch_classifier(
@@ -654,6 +658,10 @@ def fit_predict_spec_cnn_with_occlusion(
         if spec_val is not None and len(spec_val) > 0
         else None
     )
+
+    torch, _nn, _F, _ = _require_torch()
+    torch.manual_seed(int(seed))
+    np.random.seed(int(seed))
 
     model = SpectrogramCNN(in_channels=int(tr.shape[1]), n_classes=int(n_classes))
     out = _train_torch_classifier(
