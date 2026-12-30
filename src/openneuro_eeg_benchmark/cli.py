@@ -114,7 +114,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             include_ablation=not args.no_ablation,
             include_dl=not args.no_dl,
         )
-        _print_summary("ds004504", res["tasks"]["3class"]["leakage_gap_bal_acc"])
+        _print_summary("ds004504", res["tasks"]["3class"]["leakage_gap_subject_cluster_ci"])
         return 0
 
     if args.command == "benchmark-ds003969":

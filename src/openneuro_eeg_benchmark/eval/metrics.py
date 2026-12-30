@@ -1,4 +1,4 @@
-"""Metrics, paired bootstrap CIs, and eeg-leakguard calibration / OOD audit helpers."""
+"""Metrics, subject-cluster paired bootstrap CIs, and eeg-leakguard calibration / OOD audits."""
 
 from __future__ import annotations
 
@@ -8,6 +8,17 @@ from typing import Any
 import numpy as np
 from eeg_leakguard import audit_calibration, audit_ood
 from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score
+
+
+def _softmax(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - np.max(logits, axis=1, keepdims=True)
+    exp = np.exp(shifted)
+    return exp / np.sum(exp, axis=1, keepdims=True)
+
+
+def _sample_nll(y_true: np.ndarray, logits: np.ndarray) -> np.ndarray:
+    probs = np.clip(_softmax(logits), 1e-15, 1.0)
+    return -np.log(probs[np.arange(y_true.shape[0]), y_true])
 
 
 def compute_classification_metrics(
@@ -57,7 +68,7 @@ def compute_classification_metrics(
         ]
         if per_subj:
             subj_acc_mean = float(np.mean(per_subj))
-            subj_acc_std = float(np.std(per_subj, ddof=0))
+            subj_acc_std = float(np.std(per_subj, ddof=1)) if len(per_subj) > 1 else 0.0
 
     return {
         "balanced_accuracy": bal_acc,
@@ -70,6 +81,114 @@ def compute_classification_metrics(
     }
 
 
+def _per_subject_scores(
+    y: np.ndarray,
+    subjects: np.ndarray,
+    preds_mat: np.ndarray,
+    unique_subj: list[str],
+) -> tuple[np.ndarray, int]:
+    """Compute mean per-subject balanced accuracy (or accuracy if single-class) across seeds."""
+    scores = np.empty(len(unique_subj), dtype=np.float64)
+    n_single_class = 0
+    for s_idx, s in enumerate(unique_subj):
+        mask = subjects == s
+        ys = y[mask]
+        is_single = np.unique(ys).size < 2
+        if is_single:
+            n_single_class += 1
+        seed_vals: list[float] = []
+        for row in preds_mat:
+            yhat_s = row[mask]
+            if is_single:
+                seed_vals.append(float(np.mean(yhat_s == ys)))
+            else:
+                seed_vals.append(float(balanced_accuracy_score(ys, yhat_s)))
+        scores[s_idx] = float(np.mean(seed_vals))
+    return scores, n_single_class
+
+
+def subject_cluster_paired_bootstrap_ci(
+    y_true: Sequence[int] | np.ndarray,
+    subjects: Sequence[str] | np.ndarray,
+    preds_a: Sequence[int] | np.ndarray,
+    preds_b: Sequence[int] | np.ndarray,
+    *,
+    n_boot: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Subject-cluster paired bootstrap 95% CI for ``mean_s(score_A(s) - score_B(s))``.
+
+    Accepts 1D ``(N,)`` or 2D ``(n_seeds, N)`` prediction arrays. Computes per-subject
+    balanced accuracy (or accuracy when a subject has a single class) averaged across
+    seeds, then resamples the ``N`` independent subjects (zero fold pseudoreplication).
+    """
+    y = np.asarray(y_true, dtype=np.int64)
+    subj_arr = np.asarray(subjects, dtype=str)
+    a = np.asarray(preds_a, dtype=np.int64)
+    b = np.asarray(preds_b, dtype=np.int64)
+    if a.ndim == 1:
+        a = a[None, :]
+    if b.ndim == 1:
+        b = b[None, :]
+    if a.shape[1] != y.shape[0] or b.shape[1] != y.shape[0] or subj_arr.shape[0] != y.shape[0]:
+        raise ValueError(
+            f"Length mismatch: y={y.shape}, subjects={subj_arr.shape}, a={a.shape}, b={b.shape}."
+        )
+
+    unique_subj = sorted(set(subj_arr.tolist()))
+    if not unique_subj:
+        return {
+            "mean_diff": None,
+            "std_diff": None,
+            "ci_low": None,
+            "ci_high": None,
+            "n_subjects": 0,
+            "n_boot": int(n_boot),
+            "metric_used": "per_subject_balanced_accuracy_or_accuracy",
+        }
+
+    scores_a, n_single = _per_subject_scores(y, subj_arr, a, unique_subj)
+    scores_b, _ = _per_subject_scores(y, subj_arr, b, unique_subj)
+    diff = scores_a - scores_b
+    n_subj = int(diff.size)
+    point = float(np.mean(diff))
+    std_diff = float(np.std(diff, ddof=1)) if n_subj > 1 else 0.0
+
+    if n_subj == 1:
+        lo, hi = point, point
+    else:
+        rng = np.random.default_rng(int(seed))
+        idx = rng.integers(0, n_subj, size=(int(n_boot), n_subj))
+        boot_means = diff[idx].mean(axis=1)
+        lo = float(np.quantile(boot_means, alpha / 2.0))
+        hi = float(np.quantile(boot_means, 1.0 - alpha / 2.0))
+
+    metric_label = (
+        "per_subject_accuracy"
+        if n_single == n_subj
+        else (
+            "per_subject_balanced_accuracy"
+            if n_single == 0
+            else "per_subject_balanced_accuracy_or_accuracy"
+        )
+    )
+    return {
+        "mean_diff": point,
+        "std_diff": std_diff,
+        "ci_low": lo,
+        "ci_high": hi,
+        "mean_a": float(np.mean(scores_a)),
+        "mean_b": float(np.mean(scores_b)),
+        "n_subjects": n_subj,
+        "n_single_class_subjects": int(n_single),
+        "n_seeds_a": int(a.shape[0]),
+        "n_seeds_b": int(b.shape[0]),
+        "n_boot": int(n_boot),
+        "metric_used": metric_label,
+    }
+
+
 def paired_bootstrap_ci(
     values_a: Sequence[float] | np.ndarray,
     values_b: Sequence[float] | np.ndarray,
@@ -77,7 +196,7 @@ def paired_bootstrap_ci(
     n_boot: int = 2000,
     alpha: float = 0.05,
     seed: int = 42,
-) -> dict[str, float | None]:
+) -> dict[str, float | int | None]:
     """Compute paired bootstrap 95% confidence interval for ``mean(values_a - values_b)``."""
     a = np.asarray(values_a, dtype=np.float64)
     b = np.asarray(values_b, dtype=np.float64)
@@ -86,21 +205,34 @@ def paired_bootstrap_ci(
     valid = np.isfinite(a) & np.isfinite(b)
     diff = a[valid] - b[valid]
     if diff.size == 0:
-        return {"mean_diff": None, "ci_low": None, "ci_high": None, "n_pairs": 0}
+        return {"mean_diff": None, "std_diff": None, "ci_low": None, "ci_high": None, "n_pairs": 0}
     point = float(np.mean(diff))
+    std_diff = float(np.std(diff, ddof=1)) if diff.size > 1 else 0.0
     if diff.size == 1:
-        return {"mean_diff": point, "ci_low": point, "ci_high": point, "n_pairs": 1}
+        return {
+            "mean_diff": point,
+            "std_diff": std_diff,
+            "ci_low": point,
+            "ci_high": point,
+            "n_pairs": 1,
+        }
 
     rng = np.random.default_rng(int(seed))
     idx = rng.integers(0, diff.size, size=(int(n_boot), diff.size))
     boot_means = diff[idx].mean(axis=1)
     lo = float(np.quantile(boot_means, alpha / 2.0))
     hi = float(np.quantile(boot_means, 1.0 - alpha / 2.0))
-    return {"mean_diff": point, "ci_low": lo, "ci_high": hi, "n_pairs": int(diff.size)}
+    return {
+        "mean_diff": point,
+        "std_diff": std_diff,
+        "ci_low": lo,
+        "ci_high": hi,
+        "n_pairs": int(diff.size),
+    }
 
 
 def summarize_across_seeds(records: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Aggregate numeric metric values across seeds into ``mean``, ``std``, and ``n``."""
+    """Aggregate numeric values across seeds into ``mean``, sample ``std`` (ddof=1), and ``n``."""
     if not records:
         return {}
     keys = sorted({k for rec in records for k in rec})
@@ -116,7 +248,7 @@ def summarize_across_seeds(records: Sequence[Mapping[str, Any]]) -> dict[str, di
         if vals:
             summary[key] = {
                 "mean": float(np.mean(vals)),
-                "std": float(np.std(vals, ddof=0)),
+                "std": float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0,
                 "n": len(vals),
             }
     return summary
@@ -132,7 +264,11 @@ def run_calibration_audit(
     val_subjects: np.ndarray | None = None,
     n_bins: int = 15,
 ) -> dict[str, Any]:
-    """Run ``eeg_leakguard.audit_calibration`` and extract subject-macro & scaling metrics."""
+    """Run ``eeg_leakguard.audit_calibration`` strictly verifying zero val-test subject overlap."""
+    y_arr = np.asarray(y_true, dtype=np.int64)
+    lg_arr = np.asarray(logits, dtype=np.float64)
+    subj_arr = np.asarray(subjects, dtype=str)
+
     use_val = (
         val_logits is not None
         and val_y_true is not None
@@ -140,23 +276,45 @@ def run_calibration_audit(
         and len(val_y_true) > 0
     )
     if use_val:
-        # Ensure zero val-test subject overlap before calling temperature scaling audit.
-        overlap = set(np.asarray(val_subjects, dtype=str).tolist()) & set(
-            np.asarray(subjects, dtype=str).tolist()
-        )
+        val_subj_arr = np.asarray(val_subjects, dtype=str)
+        overlap = sorted(set(val_subj_arr.tolist()) & set(subj_arr.tolist()))
         if overlap:
-            use_val = False
+            raise ValueError(
+                "Subject leakage detected between temperature-scaling val set and test set: "
+                f"{overlap[:5]} (n_overlap={len(overlap)})."
+            )
 
     res = audit_calibration(
-        y_true=np.asarray(y_true, dtype=np.int64),
-        logits=np.asarray(logits, dtype=np.float64),
-        subjects=np.asarray(subjects, dtype=str),
+        y_true=y_arr,
+        logits=lg_arr,
+        subjects=subj_arr,
         val_logits=np.asarray(val_logits, dtype=np.float64) if use_val else None,
         val_y_true=np.asarray(val_y_true, dtype=np.int64) if use_val else None,
         val_subjects=np.asarray(val_subjects, dtype=str) if use_val else None,
         n_bins=int(n_bins),
     )
     ts_dict = res.temperature_scaling.to_dict() if res.temperature_scaling is not None else None
+
+    frac_worsened: float | None = None
+    n_worsened: int | None = None
+    nll_delta_mean: float | None = None
+    if res.temperature_scaling is not None and res.temperature_scaling.temperature is not None:
+        temp = float(res.temperature_scaling.temperature)
+        if np.isfinite(temp) and temp > 0.0:
+            nll_before = _sample_nll(y_arr, lg_arr)
+            nll_after = _sample_nll(y_arr, lg_arr / temp)
+            unique_subj = sorted(set(subj_arr.tolist()))
+            deltas = np.array(
+                [
+                    float(np.mean(nll_after[subj_arr == s]) - np.mean(nll_before[subj_arr == s]))
+                    for s in unique_subj
+                ],
+                dtype=np.float64,
+            )
+            n_worsened = int(np.sum(deltas > 1e-12))
+            frac_worsened = float(n_worsened / max(len(unique_subj), 1))
+            nll_delta_mean = float(np.mean(deltas)) if deltas.size else None
+
     return {
         "status": res.status.value,
         "n_samples": int(res.n_samples),
@@ -174,6 +332,9 @@ def run_calibration_audit(
         "subject_macro_brier": res.summary.get("subject_macro_brier"),
         "subject_macro_nll": res.summary.get("subject_macro_nll"),
         "temperature_scaling": ts_dict,
+        "n_subjects_worsened_by_global_T": n_worsened,
+        "frac_subjects_worsened_by_global_T": frac_worsened,
+        "per_subject_nll_delta_mean": nll_delta_mean,
     }
 
 
@@ -203,7 +364,14 @@ def run_ood_audit_suite(
     ood_logits: np.ndarray | None = None,
     k: int = 10,
 ) -> dict[str, Any]:
-    """Run Mahalanobis (Ledoit-Wolf), kNN-L2, kNN-cosine, and optional MSP via eeg-leakguard."""
+    """Run 4 non-redundant OOD scorers via eeg-leakguard.
+
+    Scorers:
+    - ``mahalanobis_ledoit_wolf``: class-conditional Ledoit-Wolf Mahalanobis distance
+    - ``knn_l2_norm``: kNN on unit-norm embeddings (L2/cosine rank-equivalent)
+    - ``knn_l2_raw``: kNN on unnormalized embeddings (captures magnitude shifts)
+    - ``msp``: Maximum Softmax Probability (when ID/OOD logits are supplied)
+    """
     X_tr = np.asarray(X_train, dtype=np.float64)
     y_tr = np.asarray(y_train, dtype=np.int64)
     X_id = np.asarray(X_id_test, dtype=np.float64)
@@ -222,7 +390,7 @@ def run_ood_audit_suite(
             class_conditional=True,
         )
     )
-    results["knn_l2"] = _pack_ood_result(
+    results["knn_l2_norm"] = _pack_ood_result(
         audit_ood(
             method="knn",
             X_train=X_tr,
@@ -233,15 +401,15 @@ def run_ood_audit_suite(
             knn_normalize=True,
         )
     )
-    results["knn_cosine"] = _pack_ood_result(
+    results["knn_l2_raw"] = _pack_ood_result(
         audit_ood(
             method="knn",
             X_train=X_tr,
             X_id_test=X_id,
             X_ood_test=X_ood,
             k=eff_k,
-            knn_metric="cosine",
-            knn_normalize=True,
+            knn_metric="l2",
+            knn_normalize=False,
         )
     )
     if id_logits is not None and ood_logits is not None:

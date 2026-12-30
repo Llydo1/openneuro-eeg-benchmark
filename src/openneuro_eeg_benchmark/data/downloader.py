@@ -108,10 +108,14 @@ def is_allowed_eeg_key(
     is_root_metadata = basename_lower in ROOT_METADATA_NAMES
     subject = extract_subject_from_key(norm)
 
-    if eeg_only and subject is not None and "/eeg/" not in f"/{norm_lower}":
+    if (
+        eeg_only
+        and subject is not None
+        and "/eeg/" not in f"/{norm_lower}"
+        and not (basename_lower.endswith(".tsv") or basename_lower.endswith(".json"))
+    ):
         # Allow subject-level BIDS metadata TSV/JSON (e.g., scans.tsv, sessions.tsv).
-        if not (basename_lower.endswith(".tsv") or basename_lower.endswith(".json")):
-            return False
+        return False
 
     if task_filter:
         allowed = {t.strip().lower() for t in task_filter if t.strip()}

@@ -1,12 +1,31 @@
-"""Strictly fit-on-train-only baselines: LogReg, CompactEEGNet, and SpectrogramCNN + Grad-CAM."""
+"""Strictly fit-on-train-only baselines: LogReg, CompactEEGNet, and SpectrogramCNN.
+
+Architectures reference:
+- Lawhern et al. (2018), *EEGNet: a compact convolutional neural network for EEG-based
+  brain-computer interfaces*, J. Neural Eng. 15(5), 056013 (compact variant without max-norm
+  constraints, using ``F1=8, D=2, F2=16`` and fixed ``(1, 32)`` / ``(1, 16)`` temporal kernels).
+- Selvaraju et al. (2017), *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based
+  Localization*, ICCV 2017 (legacy coarse saliency reference; primary attribution now uses
+  exact frequency-band occlusion with zero bilinear smearing).
+"""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
+
+OCCLUSION_BANDS: tuple[tuple[str, float, float], ...] = (
+    ("delta", 1.0, 4.0),
+    ("theta", 4.0, 8.0),
+    ("alpha", 8.0, 12.0),
+    ("beta", 12.0, 30.0),
+    ("gamma", 30.0, 45.0),
+)
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
@@ -22,12 +41,132 @@ def _balanced_class_weights(y_train: np.ndarray, n_classes: int) -> np.ndarray:
     return weights.astype(np.float32)
 
 
+def _safe_bal_acc_and_auc(
+    y_true: np.ndarray,
+    probs: np.ndarray,
+    n_classes: int,
+) -> tuple[float, float | None]:
+    preds = np.argmax(probs, axis=1).astype(np.int64)
+    bal_acc = float(balanced_accuracy_score(y_true, preds))
+    auc: float | None = None
+    if np.unique(y_true).size >= 2 and probs.ndim == 2:
+        try:
+            if n_classes == 2:
+                auc = float(roc_auc_score(y_true, probs[:, 1]))
+            else:
+                auc = float(
+                    roc_auc_score(
+                        y_true,
+                        probs,
+                        multi_class="ovr",
+                        average="macro",
+                        labels=list(range(n_classes)),
+                    )
+                )
+        except ValueError:
+            auc = None
+    return bal_acc, auc
+
+
+def _logreg_logits_probs(
+    clf: LogisticRegression, X_scaled: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    dec = np.asarray(clf.decision_function(X_scaled), dtype=np.float64)
+    logits = np.column_stack([-0.5 * dec, 0.5 * dec]) if dec.ndim == 1 else dec
+    return logits, _softmax(logits)
+
+
+def compute_bandpower_occlusion(
+    clf: LogisticRegression,
+    X_test_scaled: np.ndarray,
+    y_test: np.ndarray,
+    *,
+    n_channels: int = 19,
+    h_freq: float = 45.0,
+    include_aperiodic: bool = True,
+    n_classes: int = 2,
+) -> dict[str, Any]:
+    """Exact per-band occlusion importance for ``BandPowerLogReg``.
+
+    Replaces each exact frequency band's standardized feature block with ``0.0``
+    (the training-fold mean) and reports ``delta_balanced_accuracy`` and
+    ``delta_roc_auc`` (baseline minus occluded).
+    """
+    X_s = np.asarray(X_test_scaled, dtype=np.float64)
+    y = np.asarray(y_test, dtype=np.int64)
+    bands = [b for b in OCCLUSION_BANDS if b[0] != "gamma" or h_freq > 32.0]
+    expected_dim = len(bands) * n_channels + (2 * n_channels if include_aperiodic else 0)
+    if X_s.shape[1] != expected_dim:
+        return {
+            "method": "frequency_band_occlusion",
+            "status": "skipped_dim_mismatch",
+            "feature_dim": int(X_s.shape[1]),
+            "expected_dim": int(expected_dim),
+            "bands": {},
+        }
+
+    _, base_probs = _logreg_logits_probs(clf, X_s)
+    base_bal, base_auc = _safe_bal_acc_and_auc(y, base_probs, n_classes)
+
+    band_results: dict[str, dict[str, float | None]] = {}
+    for b_idx, (b_name, f_lo, f_hi) in enumerate(bands):
+        col_lo = b_idx * n_channels
+        col_hi = col_lo + n_channels
+        X_occ = X_s.copy()
+        X_occ[:, col_lo:col_hi] = 0.0
+        _, occ_probs = _logreg_logits_probs(clf, X_occ)
+        occ_bal, occ_auc = _safe_bal_acc_and_auc(y, occ_probs, n_classes)
+        band_results[b_name] = {
+            "f_lo_hz": float(f_lo),
+            "f_hi_hz": float(f_hi),
+            "occluded_balanced_accuracy": occ_bal,
+            "delta_balanced_accuracy": float(base_bal - occ_bal),
+            "occluded_roc_auc": occ_auc,
+            "delta_roc_auc": (
+                float(base_auc - occ_auc)
+                if (base_auc is not None and occ_auc is not None)
+                else None
+            ),
+        }
+
+    if include_aperiodic:
+        col_lo = len(bands) * n_channels
+        X_occ = X_s.copy()
+        X_occ[:, col_lo:] = 0.0
+        _, occ_probs = _logreg_logits_probs(clf, X_occ)
+        occ_bal, occ_auc = _safe_bal_acc_and_auc(y, occ_probs, n_classes)
+        band_results["aperiodic_1f"] = {
+            "f_lo_hz": 2.0,
+            "f_hi_hz": min(30.0, float(h_freq)),
+            "occluded_balanced_accuracy": occ_bal,
+            "delta_balanced_accuracy": float(base_bal - occ_bal),
+            "occluded_roc_auc": occ_auc,
+            "delta_roc_auc": (
+                float(base_auc - occ_auc)
+                if (base_auc is not None and occ_auc is not None)
+                else None
+            ),
+        }
+
+    return {
+        "method": "frequency_band_occlusion",
+        "status": "ok",
+        "baseline_balanced_accuracy": base_bal,
+        "baseline_roc_auc": base_auc,
+        "bands": band_results,
+    }
+
+
 def fit_predict_logreg(
     X_train: np.ndarray,
     y_train: np.ndarray,
     X_val: np.ndarray | None,
     X_test: np.ndarray,
     *,
+    y_test: np.ndarray | None = None,
+    occlusion_n_channels: int = 19,
+    occlusion_h_freq: float | None = None,
+    occlusion_include_aperiodic: bool = True,
     seed: int = 42,
     C: float = 1.0,
     max_iter: int = 1000,
@@ -51,18 +190,23 @@ def fit_predict_logreg(
     )
     clf.fit(X_tr, y_tr)
 
-    def _to_logits(X_scaled: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        dec = np.asarray(clf.decision_function(X_scaled), dtype=np.float64)
-        # Binary logits [-d/2, +d/2] so softmax matches sigmoid(d).
-        logits = np.column_stack([-0.5 * dec, 0.5 * dec]) if dec.ndim == 1 else dec
-        probs = _softmax(logits)
-        return logits, probs
-
-    test_logits, test_probs = _to_logits(X_te)
+    test_logits, test_probs = _logreg_logits_probs(clf, X_te)
     val_logits: np.ndarray | None = None
     val_probs: np.ndarray | None = None
     if X_va is not None:
-        val_logits, val_probs = _to_logits(X_va)
+        val_logits, val_probs = _logreg_logits_probs(clf, X_va)
+
+    band_occlusion: dict[str, Any] | None = None
+    if y_test is not None and occlusion_h_freq is not None:
+        band_occlusion = compute_bandpower_occlusion(
+            clf,
+            X_te,
+            np.asarray(y_test, dtype=np.int64),
+            n_channels=int(occlusion_n_channels),
+            h_freq=float(occlusion_h_freq),
+            include_aperiodic=bool(occlusion_include_aperiodic),
+            n_classes=int(len(clf.classes_)),
+        )
 
     return {
         "logits": test_logits,
@@ -76,6 +220,7 @@ def fit_predict_logreg(
         "scaler_mean": scaler.mean_.copy(),
         "scaler_scale": scaler.scale_.copy(),
         "classes": clf.classes_.copy(),
+        "band_occlusion": band_occlusion,
     }
 
 
@@ -83,8 +228,6 @@ def _require_torch() -> tuple[Any, Any, Any, Any]:
     import os
     import tempfile
 
-    # Work around PyTorch 2.12 lazy dynamo import calling getpass.getuser()
-    # when neither TORCHINDUCTOR_CACHE_DIR nor USERNAME is set in headless envs.
     if not os.environ.get("TORCHINDUCTOR_CACHE_DIR"):
         cache_dir = os.path.join(tempfile.gettempdir(), "torchinductor_cache")
         os.environ["TORCHINDUCTOR_CACHE_DIR"] = cache_dir
@@ -98,7 +241,11 @@ def _require_torch() -> tuple[Any, Any, Any, Any]:
 
 
 class CompactEEGNet:
-    """Factory wrapper creating a compact PyTorch depthwise-separable EEGNet module."""
+    """Compact PyTorch depthwise-separable EEGNet variant following Lawhern et al. (2018).
+
+    Adjustments relative to the reference EEGNet-8,2 architecture: omits max-norm weight
+    renormalization and uses fixed ``(1, 32)`` / ``(1, 16)`` temporal kernels at 128 Hz.
+    """
 
     def __new__(cls, n_channels: int, n_samples: int, n_classes: int, dropout: float = 0.25):
         _torch, nn, _F, _ = _require_torch()
@@ -152,7 +299,11 @@ class CompactEEGNet:
 
 
 class SpectrogramCNN:
-    """Factory wrapper creating a compact 2D CNN on 3-region EEG spectrograms with Grad-CAM."""
+    """Compact 2D CNN on 3-region STFT EEG spectrograms.
+
+    Supports exact frequency-band occlusion importance (primary, zero smearing)
+    and retains compatibility with Grad-CAM (Selvaraju et al., 2017).
+    """
 
     def __new__(cls, in_channels: int = 3, n_classes: int = 2, dropout: float = 0.2):
         _torch, nn, _F, _ = _require_torch()
@@ -265,10 +416,11 @@ def _train_torch_classifier(
     def _infer(arr: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         logits_parts: list[np.ndarray] = []
         emb_parts: list[np.ndarray] = []
+        step = max(int(batch_size), 128)
         with torch.no_grad():
-            for start in range(0, len(arr), max(int(batch_size), 128)):
+            for start in range(0, len(arr), step):
                 xb = torch.from_numpy(
-                    np.ascontiguousarray(arr[start : start + max(int(batch_size), 128)], np.float32)
+                    np.ascontiguousarray(arr[start : start + step], np.float32)
                 ).to(device)
                 lg, emb = model(xb, return_embedding=True)
                 logits_parts.append(lg.cpu().numpy().astype(np.float64))
@@ -312,13 +464,12 @@ def fit_predict_eegnet_torch(
     batch_size: int = 64,
     lr: float = 1e-3,
 ) -> dict[str, Any]:
-    """Train compact PyTorch EEGNet with strictly train-fold channel normalization."""
+    """Train compact PyTorch EEGNet (Lawhern et al., 2018) with train-fold normalization."""
     tr = np.asarray(epochs_train, dtype=np.float64)
     te = np.asarray(epochs_test, dtype=np.float64)
     if tr.ndim != 3 or te.ndim != 3:
         raise ValueError("Expected epochs arrays of shape (N, C, T).")
 
-    # Normalize strictly using training fold statistics only.
     mean = tr.mean(axis=(0, 2), keepdims=True)
     std = np.maximum(tr.std(axis=(0, 2), keepdims=True), 1e-12)
 
@@ -349,100 +500,103 @@ def fit_predict_eegnet_torch(
     return out
 
 
-def compute_spectrogram_gradcam(
+def compute_spectrogram_band_occlusion(
     model: Any,
     spec_test_norm: np.ndarray,
+    y_test: np.ndarray,
     freqs_hz: np.ndarray,
     *,
-    max_samples: int = 128,
+    n_classes: int = 2,
+    bands: Sequence[tuple[str, float, float]] = OCCLUSION_BANDS,
+    batch_size: int = 128,
 ) -> dict[str, Any]:
-    """Compute positive Grad-CAM attribution fraction in 1-30 Hz vs 30-45 Hz bands."""
-    torch, _nn, F, _ = _require_torch()
+    """Compute exact Frequency-Band Occlusion Importance on ``SpectrogramCNN``.
+
+    Replaces each exact Hz band ``[f_lo, f_hi)`` across all regions and time bins
+    with ``0.0`` (the train-normalized mean) and reports ``delta_balanced_accuracy``
+    and ``delta_roc_auc`` (baseline minus occluded) with zero spatial/bilinear smearing.
+    """
+    torch, _nn, _F, _ = _require_torch()
     freqs = np.asarray(freqs_hz, dtype=np.float64)
-    n_eval = min(len(spec_test_norm), int(max_samples))
-    if n_eval == 0:
+    y = np.asarray(y_test, dtype=np.int64)
+    X = np.ascontiguousarray(spec_test_norm, dtype=np.float32)
+    if X.shape[0] == 0 or y.shape[0] == 0:
         return {
-            "physio_1_30hz_frac": None,
-            "emg_30_45hz_frac": None,
-            "other_frac": None,
+            "method": "frequency_band_occlusion",
+            "status": "empty_eval",
             "n_samples_evaluated": 0,
-            "n_samples_with_salience": 0,
+            "bands": {},
         }
 
     model.eval()
-    target_h, target_w = int(spec_test_norm.shape[2]), int(spec_test_norm.shape[3])
-    physio_mask = (freqs >= 1.0) & (freqs <= 30.0)
-    emg_mask = (freqs > 30.0) & (freqs <= 45.0)
+    device = torch.device("cpu")
 
-    physio_fracs: list[float] = []
-    emg_fracs: list[float] = []
-    other_fracs: list[float] = []
-    freq_profile = np.zeros(target_h, dtype=np.float64)
-    n_with_salience = 0
+    def _predict_probs(arr: np.ndarray) -> np.ndarray:
+        parts: list[np.ndarray] = []
+        step = max(int(batch_size), 64)
+        with torch.no_grad():
+            for start in range(0, len(arr), step):
+                xb = torch.from_numpy(
+                    np.ascontiguousarray(arr[start : start + step], dtype=np.float32)
+                ).to(device)
+                lg = model(xb).cpu().numpy().astype(np.float64)
+                parts.append(_softmax(lg))
+        return np.concatenate(parts, axis=0)
 
-    for i in range(n_eval):
-        x = torch.from_numpy(
-            np.ascontiguousarray(spec_test_norm[i : i + 1], dtype=np.float32)
-        ).requires_grad_(True)
-        model.zero_grad(set_to_none=True)
-        fmap = model.forward_features(x)
-        fmap.retain_grad()
-        emb = model.pool(fmap).flatten(start_dim=1)
-        logits = model.classifier(emb)
-        pred_cls = int(logits.argmax(dim=1).item())
-        score = logits[0, pred_cls]
-        score.backward()
+    base_probs = _predict_probs(X)
+    base_bal, base_auc = _safe_bal_acc_and_auc(y, base_probs, int(n_classes))
 
-        grads = fmap.grad
-        if grads is None:
+    band_results: dict[str, dict[str, float | int | None]] = {}
+    for b_name, f_lo, f_hi in bands:
+        mask = (freqs >= float(f_lo)) & (freqs < float(f_hi))
+        if not np.any(mask) and b_name == "gamma" and float(freqs.max()) > 30.0:
+            mask = (freqs >= float(f_lo)) & (freqs <= float(f_hi))
+        if not np.any(mask):
+            band_results[b_name] = {
+                "f_lo_hz": float(f_lo),
+                "f_hi_hz": float(f_hi),
+                "n_freq_bins": 0,
+                "occluded_balanced_accuracy": None,
+                "delta_balanced_accuracy": None,
+                "occluded_roc_auc": None,
+                "delta_roc_auc": None,
+            }
             continue
-        weights = grads.mean(dim=(2, 3), keepdim=True)
-        cam = F.relu((weights * fmap).sum(dim=1, keepdim=True))
-        cam_up = F.interpolate(
-            cam, size=(target_h, target_w), mode="bilinear", align_corners=False
-        )
-        cam_np = cam_up.detach().cpu().numpy()[0, 0].astype(np.float64)
-        freq_energy = cam_np.sum(axis=1)
-        total = float(freq_energy.sum())
-        if total > 0.0 and np.isfinite(total):
-            n_with_salience += 1
-            p_frac = float(freq_energy[physio_mask].sum() / total)
-            e_frac = float(freq_energy[emg_mask].sum() / total) if np.any(emg_mask) else 0.0
-            physio_fracs.append(p_frac)
-            emg_fracs.append(e_frac)
-            other_fracs.append(max(0.0, 1.0 - p_frac - e_frac))
-            freq_profile += freq_energy / total
-
-    if n_with_salience == 0:
-        return {
-            "physio_1_30hz_frac": None,
-            "emg_30_45hz_frac": None,
-            "other_frac": None,
-            "n_samples_evaluated": n_eval,
-            "n_samples_with_salience": 0,
-            "band_profile_hz": [],
+        X_occ = X.copy()
+        X_occ[:, :, mask, :] = 0.0
+        occ_probs = _predict_probs(X_occ)
+        occ_bal, occ_auc = _safe_bal_acc_and_auc(y, occ_probs, int(n_classes))
+        band_results[b_name] = {
+            "f_lo_hz": float(f_lo),
+            "f_hi_hz": float(f_hi),
+            "n_freq_bins": int(np.count_nonzero(mask)),
+            "occluded_balanced_accuracy": occ_bal,
+            "delta_balanced_accuracy": float(base_bal - occ_bal),
+            "occluded_roc_auc": occ_auc,
+            "delta_roc_auc": (
+                float(base_auc - occ_auc)
+                if (base_auc is not None and occ_auc is not None)
+                else None
+            ),
         }
 
-    mean_profile = (freq_profile / n_with_salience).tolist()
     return {
-        "physio_1_30hz_frac": float(np.mean(physio_fracs)),
-        "emg_30_45hz_frac": float(np.mean(emg_fracs)),
-        "other_frac": float(np.mean(other_fracs)),
-        "n_samples_evaluated": n_eval,
-        "n_samples_with_salience": n_with_salience,
-        "band_profile_hz": [
-            {"freq_hz": float(f), "salience_frac": float(s)}
-            for f, s in zip(freqs, mean_profile, strict=True)
-        ],
+        "method": "frequency_band_occlusion",
+        "status": "ok",
+        "n_samples_evaluated": int(X.shape[0]),
+        "baseline_balanced_accuracy": base_bal,
+        "baseline_roc_auc": base_auc,
+        "bands": band_results,
     }
 
 
-def fit_predict_spec_cnn_with_gradcam(
+def fit_predict_spec_cnn_with_occlusion(
     spec_train: np.ndarray,
     y_train: np.ndarray,
     spec_val: np.ndarray | None,
     y_val: np.ndarray | None,
     spec_test: np.ndarray,
+    y_test: np.ndarray | None,
     n_classes: int,
     freqs_hz: np.ndarray,
     *,
@@ -450,9 +604,8 @@ def fit_predict_spec_cnn_with_gradcam(
     max_epochs: int = 15,
     batch_size: int = 64,
     lr: float = 1e-3,
-    gradcam_max_samples: int = 128,
 ) -> dict[str, Any]:
-    """Train compact 2D Spectrogram CNN (fit-on-train-only) and compute Grad-CAM band fractions."""
+    """Train compact 2D Spectrogram CNN (fit-on-train-only) + exact frequency-band occlusion."""
     tr = np.asarray(spec_train, dtype=np.float64)
     te = np.asarray(spec_test, dtype=np.float64)
     if tr.ndim != 4 or te.ndim != 4:
@@ -484,10 +637,54 @@ def fit_predict_spec_cnn_with_gradcam(
         lr=lr,
     )
     trained_model = out.pop("model")
-    out["gradcam"] = compute_spectrogram_gradcam(
-        trained_model,
-        X_te,
-        freqs_hz,
-        max_samples=gradcam_max_samples,
-    )
+    if y_test is not None and len(y_test) > 0:
+        out["band_occlusion"] = compute_spectrogram_band_occlusion(
+            trained_model,
+            X_te,
+            np.asarray(y_test, dtype=np.int64),
+            freqs_hz,
+            n_classes=int(n_classes),
+            batch_size=batch_size,
+        )
+    else:
+        out["band_occlusion"] = {
+            "method": "frequency_band_occlusion",
+            "status": "skipped_no_y_test",
+            "n_samples_evaluated": 0,
+            "bands": {},
+        }
     return out
+
+
+def fit_predict_spec_cnn_with_gradcam(
+    spec_train: np.ndarray,
+    y_train: np.ndarray,
+    spec_val: np.ndarray | None,
+    y_val: np.ndarray | None,
+    spec_test: np.ndarray,
+    n_classes: int,
+    freqs_hz: np.ndarray,
+    *,
+    y_test: np.ndarray | None = None,
+    seed: int = 42,
+    max_epochs: int = 15,
+    batch_size: int = 64,
+    lr: float = 1e-3,
+    gradcam_max_samples: int = 128,
+) -> dict[str, Any]:
+    """Compatibility wrapper calling ``fit_predict_spec_cnn_with_occlusion``."""
+    del gradcam_max_samples
+    return fit_predict_spec_cnn_with_occlusion(
+        spec_train,
+        y_train,
+        spec_val,
+        y_val,
+        spec_test,
+        y_test,
+        n_classes,
+        freqs_hz,
+        seed=seed,
+        max_epochs=max_epochs,
+        batch_size=batch_size,
+        lr=lr,
+    )
