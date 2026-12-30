@@ -1,0 +1,54 @@
+# Local AI agent instructions (kept local, never pushed)
+AGENTS.md
+
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Environments & packaging
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Raw OpenNeuro EEG / MRI data & large caches (NEVER commit raw data)
+/data/
+/data_openneuro/
+/raw/
+/cache/
+*.edf
+*.bdf
+*.set
+*.fdt
+*.fif
+*.vhdr
+*.vmrk
+*.eeg
+*.cnt
+*.mat
+*.nii
+*.nii.gz
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.torch_cache/
