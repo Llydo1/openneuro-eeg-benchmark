@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this software or benchmark results, please cite it using the metadata below."
+message: "This citation metadata matches the archived Zenodo v0.1.0 release (10.5281/zenodo.25823361; Concept DOI 10.5281/zenodo.25823360). Version 0.1.1 is currently unreleased on main."
 title: "openneuro-eeg-benchmark"
 type: software
 version: "0.1.0"
-doi: "10.5281/zenodo.25823361"
+doi: "10.5281/zenodo.25823360"
 date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/Llydo1/openneuro-eeg-benchmark"

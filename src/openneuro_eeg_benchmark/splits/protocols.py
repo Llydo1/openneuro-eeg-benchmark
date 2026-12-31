@@ -107,15 +107,27 @@ def audit_cv_protocol(
     y_arr = np.asarray(labels, dtype=np.int64)
     n_samples = int(y_arr.shape[0])
 
-    # Scope session/block IDs by subject when passed so distinct subjects sharing "ses-01"
-    # are not falsely flagged as cross-subject session overlap.
+    # Scope session/block IDs by subject when passed (without double-prefixing)
+    # so distinct subjects sharing "ses-01" are not flagged as cross-subject overlap.
     scoped_sessions = (
-        np.asarray([f"{s}__{ses}" for s, ses in zip(subj_arr, sessions, strict=True)], dtype=str)
+        np.asarray(
+            [
+                str(ses) if str(ses).startswith(f"{s}__") else f"{s}__{ses}"
+                for s, ses in zip(subj_arr, sessions, strict=True)
+            ],
+            dtype=str,
+        )
         if sessions is not None
         else None
     )
     scoped_blocks = (
-        np.asarray([f"{s}__{blk}" for s, blk in zip(subj_arr, blocks, strict=True)], dtype=str)
+        np.asarray(
+            [
+                str(blk) if str(blk).startswith(f"{s}__") else f"{s}__{blk}"
+                for s, blk in zip(subj_arr, blocks, strict=True)
+            ],
+            dtype=str,
+        )
         if blocks is not None
         else None
     )
@@ -133,38 +145,79 @@ def audit_cv_protocol(
     )
 
     overlap_summary: dict[str, Any] | None = None
+    overlap_all_folds: dict[str, Any] | None = None
     overlap_exit = int(ExitCode.OK)
     if starts is not None and ends is not None and folds:
-        tr_idx, te_idx = folds[0]
-        fold_splits = np.full(n_samples, "unused", dtype="<U6")
-        fold_splits[np.asarray(tr_idx, dtype=np.int64)] = "train"
-        fold_splits[np.asarray(te_idx, dtype=np.int64)] = "test"
-        ov_res = audit_overlap(
-            fold_splits,
-            starts=np.asarray(starts, dtype=np.float64),
-            ends=np.asarray(ends, dtype=np.float64),
-            groups=np.asarray(groups, dtype=str) if groups is not None else subj_arr,
-            guard_band=guard_band,
-        )
-        overlap_exit = audit_result_exit_code(ov_res)
+        starts_arr = np.asarray(starts, dtype=np.float64)
+        ends_arr = np.asarray(ends, dtype=np.float64)
+        groups_arr = np.asarray(groups, dtype=str) if groups is not None else subj_arr
+        per_fold_ov: list[dict[str, Any]] = []
+        for fi, (tr_idx, te_idx) in enumerate(folds):
+            fold_splits = np.full(n_samples, "unused", dtype="<U6")
+            fold_splits[np.asarray(tr_idx, dtype=np.int64)] = "train"
+            fold_splits[np.asarray(te_idx, dtype=np.int64)] = "test"
+            ov_res = audit_overlap(
+                fold_splits,
+                starts=starts_arr,
+                ends=ends_arr,
+                groups=groups_arr,
+                guard_band=guard_band,
+            )
+            f_exit = audit_result_exit_code(ov_res)
+            if f_exit == int(ExitCode.LEAKAGE_DETECTED):
+                overlap_exit = int(ExitCode.LEAKAGE_DETECTED)
+            per_fold_ov.append(
+                {
+                    "fold": int(fi),
+                    "status": ov_res.status.value,
+                    "exit_code": f_exit,
+                    "cross_split_interval_overlaps": int(ov_res.cross_split_interval_overlaps),
+                    "max_overlap_duration": float(ov_res.max_overlap_duration),
+                    "guard_band_violations": int(ov_res.guard_band_violations),
+                }
+            )
         overlap_summary = {
-            "status": ov_res.status.value,
+            k: v for k, v in per_fold_ov[0].items() if k != "fold"
+        }
+        overlap_all_folds = {
+            "status": (
+                AuditStatus.FAIL.value
+                if overlap_exit == int(ExitCode.LEAKAGE_DETECTED)
+                else AuditStatus.PASS.value
+            ),
             "exit_code": overlap_exit,
-            "cross_split_interval_overlaps": int(ov_res.cross_split_interval_overlaps),
-            "max_overlap_duration": float(ov_res.max_overlap_duration),
-            "guard_band_violations": int(ov_res.guard_band_violations),
+            "n_folds_audited": len(per_fold_ov),
+            "n_folds_with_overlap": sum(
+                1 for r in per_fold_ov if r["cross_split_interval_overlaps"] > 0
+            ),
+            "total_cross_split_interval_overlaps": sum(
+                r["cross_split_interval_overlaps"] for r in per_fold_ov
+            ),
+            "max_cross_split_interval_overlaps": max(
+                r["cross_split_interval_overlaps"] for r in per_fold_ov
+            ),
+            "max_overlap_duration": max(r["max_overlap_duration"] for r in per_fold_ov),
+            "total_guard_band_violations": sum(r["guard_band_violations"] for r in per_fold_ov),
+            "per_fold": per_fold_ov,
         }
 
     split_exit = audit_result_exit_code(split_res)
     overall_exit = (
         int(ExitCode.LEAKAGE_DETECTED)
-        if (split_exit == int(ExitCode.LEAKAGE_DETECTED)
-            or overlap_exit == int(ExitCode.LEAKAGE_DETECTED))
+        if (
+            split_exit == int(ExitCode.LEAKAGE_DETECTED)
+            or overlap_exit == int(ExitCode.LEAKAGE_DETECTED)
+        )
         else int(ExitCode.OK)
+    )
+    overall_status = (
+        AuditStatus.FAIL.value
+        if overall_exit == int(ExitCode.LEAKAGE_DETECTED)
+        else split_res.status.value
     )
 
     return {
-        "status": split_res.status.value,
+        "status": overall_status,
         "exit_code": overall_exit,
         "split_exit_code": split_exit,
         "n_folds": int(split_res.n_folds),
@@ -173,6 +226,7 @@ def audit_cv_protocol(
         "block_overlaps": dict(split_res.block_overlaps),
         "single_class_splits": list(split_res.single_class_splits),
         "overlap_fold0": overlap_summary,
+        "overlap_all_folds": overlap_all_folds,
     }
 
 

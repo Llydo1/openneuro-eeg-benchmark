@@ -49,23 +49,24 @@ ROOT_METADATA_NAMES: frozenset[str] = frozenset(
 OPENNEURO_DATASETS: dict[str, dict[str, str]] = {
     "ds004504": {
         "license": "CC0",
-        "doi": "10.18112/openneuro.ds004504.v1.0.8",
+        "doi": "10.18112/openneuro.ds004504.v1.0.9",
+        "snapshot_url": "https://openneuro.org/datasets/ds004504/versions/1.0.9",
+        "doi_note": (
+            "DataCite DOI v1.0.9 currently returns HTTP 404; latest resolving DOI is v1.0.8."
+        ),
         "description": "AD/FTD/Healthy resting-state EEG (EEGLAB .set, 88 subjects)",
     },
     "ds003969": {
         "license": "CC0",
         "doi": "10.18112/openneuro.ds003969.v1.0.0",
+        "snapshot_url": "https://openneuro.org/datasets/ds003969/versions/1.0.0",
         "description": "Meditation vs thinking task EEG (BioSemi .bdf)",
     },
     "ds006110": {
         "license": "CC0",
         "doi": "10.18112/openneuro.ds006110.v1.2.2",
+        "snapshot_url": "https://openneuro.org/datasets/ds006110/versions/1.2.2",
         "description": "PsiConnect psilocybin EEG-only subset (BrainVision .vhdr/.vmrk/.eeg)",
-    },
-    "ds001787": {
-        "license": "CC0",
-        "doi": "10.18112/openneuro.ds001787.v1.1.1",
-        "description": "Delorme & Brandmeyer meditation EEG study",
     },
 }
 
@@ -185,12 +186,19 @@ def _default_fetch(
     quoted = urllib.parse.quote(key, safe="/")
     url = f"{base_url.rstrip('/')}/{quoted}"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "openneuro-eeg-benchmark/0.1"})
+    tmp_dest = dest.with_name(f"{dest.name}.part")
+    req = urllib.request.Request(url, headers={"User-Agent": "openneuro-eeg-benchmark/0.1.1"})
     bytes_written = 0
-    with urllib.request.urlopen(req, timeout=timeout) as resp, dest.open("wb") as fh:
-        for chunk in iter(lambda: resp.read(1024 * 1024), b""):
-            fh.write(chunk)
-            bytes_written += len(chunk)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp, tmp_dest.open("wb") as fh:
+            for chunk in iter(lambda: resp.read(1024 * 1024), b""):
+                fh.write(chunk)
+                bytes_written += len(chunk)
+        tmp_dest.replace(dest)
+    except Exception:
+        if tmp_dest.exists():
+            tmp_dest.unlink(missing_ok=True)
+        raise
     return bytes_written
 
 

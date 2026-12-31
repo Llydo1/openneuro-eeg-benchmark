@@ -7,6 +7,7 @@ import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -349,6 +350,10 @@ def _subtract_intervals(
     return segments
 
 
+def _has_interruption_in(t_lo: float, t_hi: float, intr_onsets: Sequence[float]) -> bool:
+    return any(t_lo < onset < t_hi for onset in intr_onsets)
+
+
 def parse_ds006110_task_intervals(
     rows: Sequence[dict[str, str]],
     *,
@@ -357,16 +362,24 @@ def parse_ds006110_task_intervals(
     min_task_sec: float = 20.0,
     max_task_sec: float = 600.0,
     min_segment_sec: float = 8.0,
+    interleaved_transition_sec: float = 15.0,
+    min_interleaved_task_sec: float = 180.0,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Slice ``ds006110`` ``events.tsv`` into clean task-matched intervals.
+    """Slice ``ds006110`` ``events.tsv`` into clean, non-overlapping task intervals.
 
-    Pairs adjacent chronological task start/end markers with the same prefix
-    (rejecting stray/aborted markers), strips pre-task lead-in, and excludes
-    ``±interruption_margin_sec`` around ``ControlBox is not connected via USB``
-    and ``New Segment/`` interruption events.
+    Pairs chronological start/end markers with the same task prefix within
+    ``[min_task_sec, max_task_sec]`` while skipping stray intervening markers,
+    aborted restart lead-ins (when the candidate end marker itself opens a
+    clean, uninterrupted adjacent block of the same task), and interleaved
+    aborted transitions (when another task fires within
+    ``interleaved_transition_sec`` of ``onset_a`` or the interleaved span is
+    shorter than ``min_interleaved_task_sec``). Strips pre-task lead-in and
+    excludes ``±interruption_margin_sec`` around
+    ``ControlBox is not connected via USB`` and ``New Segment/`` interruptions.
     """
     task_markers: list[tuple[float, str, int]] = []
     interruptions: list[tuple[float, float, str]] = []
+    intr_onsets: list[float] = []
     unique_markers: list[str] = []
 
     for row in rows:
@@ -385,6 +398,7 @@ def parse_ds006110_task_intervals(
             interruptions.append(
                 (onset - interruption_margin_sec, onset + interruption_margin_sec, intr_kind)
             )
+            intr_onsets.append(onset)
             continue
 
         task_match = _match_ds006110_task(trial_type)
@@ -398,54 +412,118 @@ def parse_ds006110_task_intervals(
     clean_intervals: list[dict[str, Any]] = []
     rejected_markers: list[dict[str, Any]] = []
     lead_in_sec = float(task_markers[0][0]) if task_markers else 0.0
+    used: set[int] = set()
 
-    i = 0
-    while i < len(task_markers):
-        onset_a, task_a, id_a = task_markers[i]
-        if i + 1 < len(task_markers):
-            onset_b, task_b, _id_b = task_markers[i + 1]
-            dt = onset_b - onset_a
-            if task_a == task_b and min_task_sec <= dt <= max_task_sec:
-                t_lo = max(0.0, onset_a)
-                t_hi = min(onset_b, float(recording_duration_sec)) if (
-                    recording_duration_sec is not None
-                ) else onset_b
-                if t_hi > t_lo:
-                    sub_segs = _subtract_intervals(t_lo, t_hi, exclusions)
-                    kept_any = False
-                    for seg_idx, (s_lo, s_hi) in enumerate(sub_segs):
-                        if (s_hi - s_lo) >= min_segment_sec:
-                            clean_intervals.append(
-                                {
-                                    "task": task_a,
-                                    "task_id": int(id_a),
-                                    "start_sec": float(s_lo),
-                                    "end_sec": float(s_hi),
-                                    "duration_sec": float(s_hi - s_lo),
-                                    "segment_index": int(seg_idx),
-                                    "raw_pair_start_sec": float(onset_a),
-                                    "raw_pair_end_sec": float(onset_b),
-                                }
-                            )
-                            kept_any = True
-                    if not kept_any:
-                        rejected_markers.append(
-                            {
-                                "onset_sec": float(onset_a),
-                                "task": task_a,
-                                "reason": "excluded_by_interruption_margin",
-                            }
-                        )
-                i += 2
+    def _find_next_match(start_idx: int, task_name: str, ref_onset: float) -> int | None:
+        for idx in range(start_idx + 1, len(task_markers)):
+            if idx in used:
                 continue
-        rejected_markers.append(
-            {
-                "onset_sec": float(onset_a),
-                "task": task_a,
-                "reason": "unpaired_or_aborted_marker",
-            }
+            cand_onset, cand_task, _ = task_markers[idx]
+            dt = cand_onset - ref_onset
+            if dt > max_task_sec:
+                break
+            if cand_task == task_name and dt >= min_task_sec:
+                return idx
+        return None
+
+    for i, (onset_a, task_a, id_a) in enumerate(task_markers):
+        if i in used:
+            continue
+        j = _find_next_match(i, task_a, onset_a)
+        if j is None:
+            rejected_markers.append(
+                {
+                    "onset_sec": float(onset_a),
+                    "task": task_a,
+                    "reason": "unpaired_or_aborted_marker",
+                }
+            )
+            continue
+
+        onset_b = task_markers[j][0]
+        k = _find_next_match(j, task_a, onset_b)
+        pair_ij_dirty = _has_interruption_in(onset_a, onset_b, intr_onsets) or (j > i + 1)
+        pair_jk_clean = (
+            k is not None
+            and k == j + 1
+            and not _has_interruption_in(onset_b, task_markers[k][0], intr_onsets)
         )
-        i += 1
+        if pair_ij_dirty and pair_jk_clean:
+            rejected_markers.append(
+                {
+                    "onset_sec": float(onset_a),
+                    "task": task_a,
+                    "reason": "aborted_restart_lead_in",
+                }
+            )
+            continue
+
+        if j > i + 1:
+            span_sec = onset_b - onset_a
+            early_other_marker = any(
+                task_markers[m][1] != task_a
+                and 0.0 < (task_markers[m][0] - onset_a) < interleaved_transition_sec
+                for m in range(i + 1, j)
+            )
+            if early_other_marker or span_sec < min_interleaved_task_sec:
+                rejected_markers.append(
+                    {
+                        "onset_sec": float(onset_a),
+                        "task": task_a,
+                        "reason": "interleaved_aborted_transition",
+                    }
+                )
+                continue
+
+        used.add(i)
+        used.add(j)
+        t_lo = max(0.0, onset_a)
+        t_hi = (
+            min(onset_b, float(recording_duration_sec))
+            if recording_duration_sec is not None
+            else onset_b
+        )
+        if t_hi > t_lo:
+            sub_segs = _subtract_intervals(t_lo, t_hi, exclusions)
+            kept_any = False
+            for seg_idx, (s_lo, s_hi) in enumerate(sub_segs):
+                if (s_hi - s_lo) >= min_segment_sec:
+                    clean_intervals.append(
+                        {
+                            "task": task_a,
+                            "task_id": int(id_a),
+                            "start_sec": float(s_lo),
+                            "end_sec": float(s_hi),
+                            "duration_sec": float(s_hi - s_lo),
+                            "segment_index": int(seg_idx),
+                            "raw_pair_start_sec": float(onset_a),
+                            "raw_pair_end_sec": float(onset_b),
+                        }
+                    )
+                    kept_any = True
+            if not kept_any:
+                rejected_markers.append(
+                    {
+                        "onset_sec": float(onset_a),
+                        "task": task_a,
+                        "reason": "excluded_by_interruption_margin",
+                    }
+                )
+
+    # Guarantee strictly non-overlapping chronological clean_intervals.
+    clean_intervals.sort(key=lambda iv: (float(iv["start_sec"]), float(iv["end_sec"])))
+    non_overlapping: list[dict[str, Any]] = []
+    last_end_sec = 0.0
+    for iv in clean_intervals:
+        s_lo = max(float(iv["start_sec"]), last_end_sec)
+        s_hi = float(iv["end_sec"])
+        if (s_hi - s_lo) < min_segment_sec:
+            continue
+        if s_lo != float(iv["start_sec"]):
+            iv = {**iv, "start_sec": s_lo, "duration_sec": float(s_hi - s_lo)}
+        non_overlapping.append(iv)
+        last_end_sec = s_hi
+    clean_intervals = non_overlapping
 
     qc_info: dict[str, Any] = {
         "event_markers": unique_markers,
@@ -459,6 +537,74 @@ def parse_ds006110_task_intervals(
         "interruption_margin_sec": float(interruption_margin_sec),
     }
     return clean_intervals, qc_info
+
+
+def extract_ds006110_inter_session_day_gaps(data_root: str | Path) -> dict[str, Any]:
+    """Extract EEG acquisition day gaps (``ses-02 - ses-01``) from ``*_scans.tsv``."""
+    dataset_dir = _resolve_dataset_dir("ds006110", data_root)
+    if not dataset_dir.is_dir():
+        return {"status": "dataset_dir_not_found", "n_subjects_with_both_eeg_timestamps": 0}
+
+    eeg_times: dict[str, dict[str, datetime]] = {}
+    subjects_scanned: set[str] = set()
+    for scans_path in sorted(dataset_dir.glob("sub-*/ses-*/*_scans.tsv")):
+        sub_m = _SUB_RE.search(scans_path.as_posix())
+        ses_m = _SES_RE.search(scans_path.as_posix())
+        if not sub_m or not ses_m:
+            continue
+        subject = f"sub-{sub_m.group(1)}"
+        session = f"ses-{ses_m.group(1)}"
+        subjects_scanned.add(subject)
+        try:
+            rows = read_tsv_records(scans_path)
+        except OSError:
+            continue
+        for row in rows:
+            fn = row.get("filename", "").strip().replace("\\", "/")
+            acq = row.get("acq_time", "").strip()
+            if not fn.startswith("eeg/") or not acq or acq.lower() == "n/a":
+                continue
+            try:
+                ts = datetime.fromisoformat(acq.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            eeg_times.setdefault(subject, {})[session] = ts
+            break
+
+    per_subject_days: dict[str, float] = {}
+    missing_both: list[str] = []
+    for sub in sorted(subjects_scanned):
+        ses_map = eeg_times.get(sub, {})
+        if "ses-01" in ses_map and "ses-02" in ses_map:
+            gap_days = (ses_map["ses-02"] - ses_map["ses-01"]).total_seconds() / 86400.0
+            per_subject_days[sub] = round(float(gap_days), 4)
+        else:
+            missing_both.append(sub)
+
+    if not per_subject_days:
+        return {
+            "n_subjects_scanned": len(subjects_scanned),
+            "n_subjects_with_both_eeg_timestamps": 0,
+            "missing_both_eeg_timestamps": missing_both,
+            "per_subject_days": {},
+        }
+
+    vals = np.array(list(per_subject_days.values()), dtype=np.float64)
+    min_sub = min(per_subject_days, key=lambda s: per_subject_days[s])
+    max_sub = max(per_subject_days, key=lambda s: per_subject_days[s])
+    neg_subs = [s for s, d in per_subject_days.items() if d < 0.0]
+    return {
+        "n_subjects_scanned": len(subjects_scanned),
+        "n_subjects_with_both_eeg_timestamps": len(per_subject_days),
+        "missing_both_eeg_timestamps": missing_both,
+        "median_days": round(float(np.median(vals)), 4),
+        "min_days": round(float(per_subject_days[min_sub]), 4),
+        "min_subject": min_sub,
+        "max_days": round(float(per_subject_days[max_sub]), 4),
+        "max_subject": max_sub,
+        "negative_gap_subjects": neg_subs,
+        "per_subject_days": per_subject_days,
+    }
 
 
 def _extract_participant_meta(

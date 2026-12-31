@@ -1,12 +1,9 @@
 """Strictly fit-on-train-only baselines: LogReg, CompactEEGNet, and SpectrogramCNN.
 
-Architectures reference:
+Architecture reference:
 - Lawhern et al. (2018), *EEGNet: a compact convolutional neural network for EEG-based
   brain-computer interfaces*, J. Neural Eng. 15(5), 056013 (compact variant without max-norm
   constraints, using ``F1=8, D=2, F2=16`` and fixed ``(1, 32)`` / ``(1, 16)`` temporal kernels).
-- Selvaraju et al. (2017), *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based
-  Localization*, ICCV 2017 (legacy coarse saliency reference; primary attribution now uses
-  exact frequency-band occlusion with zero bilinear smearing).
 """
 
 from __future__ import annotations
@@ -299,11 +296,7 @@ class CompactEEGNet:
 
 
 class SpectrogramCNN:
-    """Compact 2D CNN on 3-region STFT EEG spectrograms.
-
-    Supports exact frequency-band occlusion importance (primary, zero smearing)
-    and retains compatibility with Grad-CAM (Selvaraju et al., 2017).
-    """
+    """Compact 2D CNN on 3-region STFT EEG spectrograms with band-occlusion support."""
 
     def __new__(cls, in_channels: int = 3, n_classes: int = 2, dropout: float = 0.2):
         _torch, nn, _F, _ = _require_torch()
@@ -771,37 +764,3 @@ def fit_predict_spec_cnn_with_occlusion(
             "bands": {},
         }
     return out
-
-
-def fit_predict_spec_cnn_with_gradcam(
-    spec_train: np.ndarray,
-    y_train: np.ndarray,
-    spec_val: np.ndarray | None,
-    y_val: np.ndarray | None,
-    spec_test: np.ndarray,
-    n_classes: int,
-    freqs_hz: np.ndarray,
-    *,
-    y_test: np.ndarray | None = None,
-    seed: int = 42,
-    max_epochs: int = 15,
-    batch_size: int = 64,
-    lr: float = 1e-3,
-    gradcam_max_samples: int = 128,
-) -> dict[str, Any]:
-    """Compatibility wrapper calling ``fit_predict_spec_cnn_with_occlusion``."""
-    del gradcam_max_samples
-    return fit_predict_spec_cnn_with_occlusion(
-        spec_train,
-        y_train,
-        spec_val,
-        y_val,
-        spec_test,
-        y_test,
-        n_classes,
-        freqs_hz,
-        seed=seed,
-        max_epochs=max_epochs,
-        batch_size=batch_size,
-        lr=lr,
-    )

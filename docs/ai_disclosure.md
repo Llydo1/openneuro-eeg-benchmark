@@ -1,12 +1,5 @@
-# AI Assistance Disclosure
+# AI Assistance
 
-Large language model (LLM) coding assistance was used during the development of `openneuro-eeg-benchmark` for software scaffolding, refactoring, test authoring, and documentation drafting.
+I used generative AI coding tools (Google Gemini via Antigravity CLI) heavily while putting `openneuro-eeg-benchmark` together—mostly for BIDS and MNE loader scaffolding, multiprocessing orchestration, plotting code, unit tests, and documentation drafts.
 
-The following components were executed and verified directly outside text generation:
-
-- **Datasets and provenance:** All benchmark metrics are computed locally from unmodified public `CC0` OpenNeuro recordings (`ds004504`, `ds003969`, `ds006110`). File checksums are recorded in `docs/download_manifest.json`, and raw recordings are never committed to this repository.
-- **Signal processing and evaluation:** Preprocessing, splitting, feature extraction, model training, calibration, shortcut ablations, and out-of-distribution scoring are run through deterministic scripts invoking `eeg-leakguard` across fixed random seeds.
-- **Statistical inference:** Subject-cluster bootstrap confidence intervals, pooled and subject-macro calibration metrics, and leakage checks are produced programmatically from saved run outputs.
-- **Tests and citations:** Automated unit tests and linting verify mathematical and DSP invariants, while dataset metadata and DOIs in `docs/REFERENCES.md` are checked against each dataset's `dataset_description.json` and Crossref/OpenNeuro/arXiv records.
-
-The maintainer is responsible for reviewing all code, results, and documentation published in this repository.
+The parts I take direct responsibility for are the experimental design across all three public OpenNeuro `CC0` datasets (`ds004504`, `ds003969`, and `ds006110`), chasing down real-data anomalies (`sub-005`'s dropped `think1` block, stray and interleaved `ds006110` triggers, the single-label per-subject ECE trap, and the even 2-fold sex-balanced control), checking citations against BIDS metadata and Crossref/DataCite records, and standing behind every number published here. If you spot a preprocessing bug or a confound I missed, please open an issue. Only public `CC0` recordings were ever used—no private clinical data went to AI tools.

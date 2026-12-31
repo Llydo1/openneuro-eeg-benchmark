@@ -7,18 +7,14 @@ from typing import Any
 
 import numpy as np
 from eeg_leakguard import audit_calibration, audit_ood
+from scipy.special import log_softmax
 from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score
 
 
-def _softmax(logits: np.ndarray) -> np.ndarray:
-    shifted = logits - np.max(logits, axis=1, keepdims=True)
-    exp = np.exp(shifted)
-    return exp / np.sum(exp, axis=1, keepdims=True)
-
-
 def _sample_nll(y_true: np.ndarray, logits: np.ndarray) -> np.ndarray:
-    probs = np.clip(_softmax(logits), 1e-15, 1.0)
-    return -np.log(probs[np.arange(y_true.shape[0]), y_true])
+    log_probs = log_softmax(np.asarray(logits, dtype=np.float64), axis=1)
+    y_idx = np.asarray(y_true, dtype=np.int64)
+    return -log_probs[np.arange(y_idx.shape[0]), y_idx]
 
 
 def compute_classification_metrics(
@@ -331,6 +327,8 @@ def run_calibration_audit(
         "nll": float(res.nll) if res.nll is not None else None,
         "subject_macro_brier": res.summary.get("subject_macro_brier"),
         "subject_macro_nll": res.summary.get("subject_macro_nll"),
+        "subject_level_summary": getattr(res, "subject_level_summary", None),
+        "findings": [f.to_dict() for f in res.findings],
         "temperature_scaling": ts_dict,
         "n_subjects_worsened_by_global_T": n_worsened,
         "frac_subjects_worsened_by_global_T": frac_worsened,
@@ -339,6 +337,9 @@ def run_calibration_audit(
 
 
 def _pack_ood_result(res: Any) -> dict[str, Any]:
+    findings = [f.to_dict() for f in getattr(res, "findings", ())]
+    summary = getattr(res, "summary", None) or {}
+    eff_tpr = summary.get("effective_tpr_at_threshold")
     return {
         "status": res.status.value,
         "method": res.method,
@@ -350,7 +351,10 @@ def _pack_ood_result(res: Any) -> dict[str, Any]:
         "auroc": float(res.auroc),
         "auprc": float(res.auprc),
         "fpr_at_95_tpr": float(res.fpr_at_95_tpr),
+        "effective_tpr_at_threshold": float(eff_tpr) if eff_tpr is not None else None,
         "shrinkage_alpha": float(res.shrinkage_alpha) if res.shrinkage_alpha is not None else None,
+        "findings": findings,
+        "finding_codes": sorted({str(f.get("code", "")) for f in findings if f.get("code")}),
     }
 
 
@@ -360,8 +364,10 @@ def run_ood_audit_suite(
     X_id_test: np.ndarray,
     X_ood_test: np.ndarray,
     *,
+    id_train_groups: np.ndarray | None = None,
     id_logits: np.ndarray | None = None,
     ood_logits: np.ndarray | None = None,
+    standardize: bool = False,
     k: int = 10,
 ) -> dict[str, Any]:
     """Run 4 non-redundant OOD scorers via eeg-leakguard.
@@ -376,6 +382,7 @@ def run_ood_audit_suite(
     y_tr = np.asarray(y_train, dtype=np.int64)
     X_id = np.asarray(X_id_test, dtype=np.float64)
     X_ood = np.asarray(X_ood_test, dtype=np.float64)
+    groups = np.asarray(id_train_groups, dtype=str) if id_train_groups is not None else None
     eff_k = max(1, min(int(k), max(1, X_tr.shape[0] - 1)))
 
     results: dict[str, Any] = {}
@@ -384,32 +391,38 @@ def run_ood_audit_suite(
             method="mahalanobis",
             X_train=X_tr,
             y_train=y_tr,
+            id_train_groups=groups,
             X_id_test=X_id,
             X_ood_test=X_ood,
             covariance_method="ledoit_wolf",
             class_conditional=True,
+            standardize=bool(standardize),
         )
     )
     results["knn_l2_norm"] = _pack_ood_result(
         audit_ood(
             method="knn",
             X_train=X_tr,
+            id_train_groups=groups,
             X_id_test=X_id,
             X_ood_test=X_ood,
             k=eff_k,
             knn_metric="l2",
             knn_normalize=True,
+            standardize=bool(standardize),
         )
     )
     results["knn_l2_raw"] = _pack_ood_result(
         audit_ood(
             method="knn",
             X_train=X_tr,
+            id_train_groups=groups,
             X_id_test=X_id,
             X_ood_test=X_ood,
             k=eff_k,
             knn_metric="l2",
             knn_normalize=False,
+            standardize=bool(standardize),
         )
     )
     if id_logits is not None and ood_logits is not None:

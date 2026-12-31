@@ -17,7 +17,18 @@ import numpy as np
 from sklearn.model_selection import GroupShuffleSplit, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
 
-from openneuro_eeg_benchmark.data.bids_loader import LoadedCohort, load_bids_dataset
+from openneuro_eeg_benchmark.data.bids_loader import (
+    LoadedCohort,
+    extract_ds006110_inter_session_day_gaps,
+    load_bids_dataset,
+)
+from openneuro_eeg_benchmark.eval.analyses import (
+    CETERIS_PARIBUS_GUARD_BANDS_SEC,
+    compute_subject_majority_metrics,
+    run_ceteris_paribus_temporal_ablation,
+    run_demographic_confound_check,
+    run_subject_level_p_gt_n_ood,
+)
 from openneuro_eeg_benchmark.eval.metrics import (
     compute_classification_metrics,
     run_calibration_audit,
@@ -39,7 +50,6 @@ from openneuro_eeg_benchmark.features.preprocess import (
     extract_log_cov_tangent,
     extract_raw_volt_spatial_energies,
     extract_spectrograms,
-    filter_and_epoch_temporal_split,
 )
 from openneuro_eeg_benchmark.models.baselines import (
     fit_predict_eegnet_torch,
@@ -503,6 +513,11 @@ def _evaluate_cv_model(
         oof_preds[valid_mask],
         subjects=subjects[valid_mask],
     )
+    maj = compute_subject_majority_metrics(
+        y, subjects, oof_preds, valid_mask, n_classes=n_classes
+    )
+    overall["subject_majority_accuracy"] = maj["subject_majority_accuracy"]
+    overall["subject_majority_balanced_accuracy"] = maj["subject_majority_balanced_accuracy"]
     overall["n_skipped_folds"] = len(skipped_folds)
 
     # Full out-of-fold calibration audit via eeg-leakguard across ALL valid OOF predictions.
@@ -524,6 +539,10 @@ def _evaluate_cv_model(
                     "test_subject_macro_ece_after": ts.get("test_subject_macro_ece_after"),
                     "test_nll_before": ts.get("test_nll_before"),
                     "test_nll_after": ts.get("test_nll_after"),
+                    "test_subject_macro_nll_before": ts.get("test_subject_macro_nll_before"),
+                    "test_subject_macro_nll_after": ts.get("test_subject_macro_nll_after"),
+                    "test_subject_macro_brier_before": ts.get("test_subject_macro_brier_before"),
+                    "test_subject_macro_brier_after": ts.get("test_subject_macro_brier_after"),
                     "frac_subjects_worsened_by_global_T": fc.get(
                         "frac_subjects_worsened_by_global_T"
                     ),
@@ -582,6 +601,7 @@ def _stratified_accuracy_breakdown(
         st_mask = strata == st
         st_subj = sorted(set(subjects[st_mask].tolist()))
         per_subj_accs: list[float] = []
+        per_subj_map: dict[str, float] = {}
         for s in st_subj:
             sm = st_mask & (subjects == s)
             seed_accs = [
@@ -590,7 +610,9 @@ def _stratified_accuracy_breakdown(
                 if np.any(sm & vm)
             ]
             if seed_accs:
-                per_subj_accs.append(float(np.mean(seed_accs)))
+                mean_acc = float(np.mean(seed_accs))
+                per_subj_accs.append(mean_acc)
+                per_subj_map[str(s)] = mean_acc
         out[st] = {
             "n_subjects": len(st_subj),
             "n_epochs": int(np.count_nonzero(st_mask)),
@@ -598,6 +620,7 @@ def _stratified_accuracy_breakdown(
             "subject_acc_std": (
                 float(np.std(per_subj_accs, ddof=1)) if len(per_subj_accs) > 1 else 0.0
             ),
+            "per_subject_accuracies": per_subj_map,
         }
     return out
 
@@ -753,12 +776,21 @@ def _aggregate_ood_suites(suites: Sequence[Mapping[str, Any]]) -> dict[str, Any]
                 "auroc": s[sc].get("auroc"),
                 "auprc": s[sc].get("auprc"),
                 "fpr_at_95_tpr": s[sc].get("fpr_at_95_tpr"),
+                "effective_tpr_at_threshold": s[sc].get("effective_tpr_at_threshold"),
                 "shrinkage_alpha": s[sc].get("shrinkage_alpha"),
+                "n_train": s[sc].get("n_train"),
+                "n_id_test": s[sc].get("n_id_test"),
+                "n_ood_test": s[sc].get("n_ood_test"),
             }
             for s in suites
             if sc in s
         ]
-        out[sc] = summarize_across_seeds(rows)
+        packed = summarize_across_seeds(rows)
+        codes = sorted({c for s in suites if sc in s for c in s[sc].get("finding_codes", [])})
+        packed["finding_codes_union"] = codes
+        if sc in suites[0] and "feature_dim" in suites[0][sc]:
+            packed["feature_dim"] = int(suites[0][sc]["feature_dim"])
+        out[sc] = packed
     return out
 
 
@@ -979,6 +1011,9 @@ def _run_ds004504_task(
         "protocols": protocol_results,
         "leakage_gap_subject_cluster_ci": leakage_gaps,
         "ablations": ablations,
+        "demographic_confound_check": run_demographic_confound_check(
+            cohort, ep_full, feat_full, seeds=seeds
+        ),
     }
     if active_cache is not None:
         _save_task_complete_checkpoint(
@@ -1080,89 +1115,6 @@ def run_ds004504_benchmark(
     )
     _write_json(out_dir / out_name, payload)
     return payload
-
-
-def _run_separate_segment_temporal(
-    cohort: LoadedCohort,
-    *,
-    train_frac: float = 0.6,
-    seed: int = 42,
-) -> dict[str, Any]:
-    """Cut raw continuous recordings at ``train_frac`` FIRST, filter independently, evaluate."""
-    tr_data_p, te_data_p = [], []
-    tr_y_p, te_y_p = [], []
-    tr_s_p, te_s_p = [], []
-    tr_st_p, te_st_p = [], []
-    tr_en_p, te_en_p = [], []
-    tr_g_p, te_g_p = [], []
-
-    for rec in cohort.recordings:
-        ep_tr, ep_te = filter_and_epoch_temporal_split(
-            rec.raw,
-            train_frac=train_frac,
-            l_freq=1.0,
-            h_freq=45.0,
-            notch_freq=rec.line_freq,
-            apply_car=True,
-            metadata_base={
-                "subject": rec.subject,
-                "session": rec.session,
-                "block": rec.block,
-                "label": rec.label,
-            },
-        )
-        if ep_tr is None or ep_te is None:
-            continue
-        grp = f"{rec.subject}/{rec.session}/{rec.block}"
-        tr_data_p.append(ep_tr.data_v)
-        tr_y_p.append(ep_tr.labels)
-        tr_s_p.append(ep_tr.subjects)
-        tr_st_p.append(ep_tr.starts)
-        tr_en_p.append(ep_tr.ends)
-        tr_g_p.append(np.full(ep_tr.data_v.shape[0], grp, dtype=object).astype(str))
-
-        te_data_p.append(ep_te.data_v)
-        te_y_p.append(ep_te.labels)
-        te_s_p.append(ep_te.subjects)
-        te_st_p.append(ep_te.starts)
-        te_en_p.append(ep_te.ends)
-        te_g_p.append(np.full(ep_te.data_v.shape[0], grp, dtype=object).astype(str))
-
-    if not tr_data_p or not te_data_p:
-        return {"status": "skipped_empty_split"}
-
-    X_tr = extract_log_bandpower(np.concatenate(tr_data_p, axis=0), sfreq=128.0, h_freq=45.0)
-    X_te = extract_log_bandpower(np.concatenate(te_data_p, axis=0), sfreq=128.0, h_freq=45.0)
-    y_tr = np.concatenate(tr_y_p, axis=0)
-    y_te = np.concatenate(te_y_p, axis=0)
-    s_te = np.concatenate(te_s_p, axis=0)
-
-    out = fit_predict_logreg(X_tr, y_tr, None, X_te, seed=seed)
-    metrics = compute_classification_metrics(y_te, out["probs"], out["preds"], subjects=s_te)
-
-    starts_all = np.concatenate(tr_st_p + te_st_p, axis=0)
-    ends_all = np.concatenate(tr_en_p + te_en_p, axis=0)
-    groups_all = np.concatenate(tr_g_p + te_g_p, axis=0)
-    splits_all = np.concatenate(
-        [np.full(y_tr.shape[0], "train", dtype="<U5"), np.full(y_te.shape[0], "test", dtype="<U5")]
-    )
-    y_all = np.concatenate([y_tr, y_te], axis=0)
-    y_pred_all = np.concatenate([y_tr, out["preds"]], axis=0)
-
-    audit = audit_temporal_protocol(
-        starts_all,
-        ends_all,
-        splits_all,
-        groups_all,
-        guard_bands=DEFAULT_GUARD_BANDS_SEC,
-        y_true=y_all,
-        y_pred=y_pred_all,
-    )
-    return {
-        "filtering_mode": "separate_segment_independent_filtering",
-        "metrics": metrics,
-        "audit": audit,
-    }
 
 
 def run_ds003969_benchmark(
@@ -1303,10 +1255,13 @@ def run_ds003969_benchmark(
         else {}
     )
 
-    # Within-subject temporal split: separate-segment (primary, leak-free) vs naive full-recording.
+    # Within-subject temporal split: ceteris-paribus matched-window FIR comparison (3 seeds)
+    # separated from the window-before-split 60/40 overlap check (31 pairs, exit=2).
     t_temp = time.perf_counter()
-    separate_temporal = _run_separate_segment_temporal(cohort, train_frac=0.6, seed=seeds[0])
-    _log_progress("ds003969: completed separate-segment temporal split", t_temp)
+    ceteris_paribus = run_ceteris_paribus_temporal_ablation(
+        cohort, seeds=seeds, train_frac=0.6, guard_bands=CETERIS_PARIBUS_GUARD_BANDS_SEC
+    )
+    _log_progress("ds003969: completed ceteris-paribus matched-window temporal ablation", t_temp)
 
     temp_splits = make_within_subject_temporal_split(
         ep_full.starts, ep_full.recording_groups, train_frac=0.6
@@ -1322,8 +1277,8 @@ def run_ds003969_benchmark(
     )
     y_pred_all = ep_full.labels.copy()
     y_pred_all[te_idx] = temp_out["preds"]
-    naive_temporal = {
-        "filtering_mode": "naive_full_recording_filtering",
+    window_overlap_check = {
+        "filtering_mode": "window_before_split_60_40",
         "metrics": compute_classification_metrics(
             ep_full.labels[te_idx],
             temp_out["probs"],
@@ -1340,6 +1295,10 @@ def run_ds003969_benchmark(
             y_pred=y_pred_all,
         ),
     }
+
+    separate_temporal = dict(ceteris_paribus["separate_segment_filter"])
+    separate_temporal["n_recordings_kept"] = ceteris_paribus["n_recordings_kept"]
+    separate_temporal["n_recordings_dropped"] = ceteris_paribus["n_recordings_dropped"]
 
     ablations: dict[str, Any] = {}
     if include_ablation:
@@ -1370,7 +1329,9 @@ def run_ds003969_benchmark(
         "order_effect_control_first_session": order_effect_control,
         "participant_group_breakdown": participant_group_breakdown,
         "within_subject_temporal": separate_temporal,
-        "within_subject_temporal_naive_comparison": naive_temporal,
+        "within_subject_temporal_naive_comparison": window_overlap_check,
+        "window_before_split_overlap_check": window_overlap_check,
+        "within_subject_temporal_ceteris_paribus": ceteris_paribus,
         "ablations": ablations,
     }
     _write_json(out_dir / "ds003969_benchmark.json", payload)
@@ -1382,42 +1343,64 @@ def _run_clinical_same_hw_ood(
     *,
     seeds: Sequence[int],
     max_subjects: int | None,
+    preloaded: tuple[
+        np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray
+    ] | None = None,
 ) -> dict[str, Any]:
     """Regime 1: Same-hardware clinical OOD (ds004504 AD+CN ID -> unseen FTD OOD)."""
     t0 = time.perf_counter()
-    _log_progress("OOD regime 1 (same_hw_clinical_ds004504): loading AD+CN and FTD")
-    cohort_id = load_bids_dataset(
-        "ds004504", data_root, task_mode="ad_vs_cn", max_subjects=max_subjects
-    )
-    cohort_ftd = load_bids_dataset(
-        "ds004504", data_root, task_mode="ftd_only", max_subjects=max_subjects
-    )
-    if not cohort_id.recordings or not cohort_ftd.recordings:
-        _log_progress("OOD regime 1 (same_hw_clinical_ds004504): skipped (missing groups)", t0)
-        return {"status": "skipped_missing_groups"}
-
-    ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
-    ep_ftd = assemble_epoched_cohort(cohort_ftd, l_freq=1.0, h_freq=45.0, apply_car=True)
-    del cohort_id, cohort_ftd
-    gc.collect()
-    if len(set(ep_id.subjects.tolist())) < 2 or len(set(ep_id.labels.tolist())) < 2:
+    if preloaded is not None:
+        (
+            X_id_bp,
+            X_id_cov,
+            id_labels,
+            id_subjects,
+            X_ftd_bp,
+            X_ftd_cov,
+            ftd_subjects,
+        ) = preloaded
+        n_id_subjects = len(set(id_subjects.tolist()))
+        n_ood_ftd_subjects = len(set(ftd_subjects.tolist()))
+        n_id_epochs = int(id_labels.shape[0])
+        n_ood_ftd_epochs = int(X_ftd_bp.shape[0])
         _log_progress(
-            "OOD regime 1 (same_hw_clinical_ds004504): skipped (insufficient subjects)", t0
+            "OOD regime 1 (same_hw_clinical_ds004504): reused preloaded ds004504 arrays", t0
         )
-        return {"status": "skipped_insufficient_subjects"}
+    else:
+        _log_progress("OOD regime 1 (same_hw_clinical_ds004504): loading AD+CN and FTD")
+        cohort_id = load_bids_dataset(
+            "ds004504", data_root, task_mode="ad_vs_cn", max_subjects=max_subjects
+        )
+        cohort_ftd = load_bids_dataset(
+            "ds004504", data_root, task_mode="ftd_only", max_subjects=max_subjects
+        )
+        if not cohort_id.recordings or not cohort_ftd.recordings:
+            _log_progress("OOD regime 1 (same_hw_clinical_ds004504): skipped (missing groups)", t0)
+            return {"status": "skipped_missing_groups"}
 
-    X_id_bp = extract_log_bandpower(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
-    X_ftd_bp = extract_log_bandpower(ep_ftd.data_v, sfreq=ep_ftd.sfreq, h_freq=45.0)
-    X_id_cov = extract_log_cov_tangent(ep_id.data_v, apply_car=True)
-    X_ftd_cov = extract_log_cov_tangent(ep_ftd.data_v, apply_car=True)
-    id_subjects = ep_id.subjects
-    id_labels = ep_id.labels
-    n_id_subjects = len(set(id_subjects.tolist()))
-    n_ood_ftd_subjects = len(set(ep_ftd.subjects.tolist()))
-    n_id_epochs = int(id_labels.shape[0])
-    n_ood_ftd_epochs = int(ep_ftd.labels.shape[0])
-    del ep_id, ep_ftd
-    gc.collect()
+        ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
+        ep_ftd = assemble_epoched_cohort(cohort_ftd, l_freq=1.0, h_freq=45.0, apply_car=True)
+        del cohort_id, cohort_ftd
+        gc.collect()
+        if len(set(ep_id.subjects.tolist())) < 2 or len(set(ep_id.labels.tolist())) < 2:
+            _log_progress(
+                "OOD regime 1 (same_hw_clinical_ds004504): skipped (insufficient subjects)", t0
+            )
+            return {"status": "skipped_insufficient_subjects"}
+
+        X_id_bp = extract_log_bandpower(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
+        X_ftd_bp = extract_log_bandpower(ep_ftd.data_v, sfreq=ep_ftd.sfreq, h_freq=45.0)
+        X_id_cov = extract_log_cov_tangent(ep_id.data_v, apply_car=True)
+        X_ftd_cov = extract_log_cov_tangent(ep_ftd.data_v, apply_car=True)
+        id_subjects = ep_id.subjects
+        id_labels = ep_id.labels
+        ftd_subjects = ep_ftd.subjects
+        n_id_subjects = len(set(id_subjects.tolist()))
+        n_ood_ftd_subjects = len(set(ftd_subjects.tolist()))
+        n_id_epochs = int(id_labels.shape[0])
+        n_ood_ftd_epochs = int(ep_ftd.labels.shape[0])
+        del ep_id, ep_ftd
+        gc.collect()
 
     bp_suites: list[dict[str, Any]] = []
     cov_suites: list[dict[str, Any]] = []
@@ -1427,41 +1410,49 @@ def _run_clinical_same_hw_ood(
         for fold_i, (tr_idx, te_idx) in enumerate(folds):
             if len(set(id_labels[tr_idx].tolist())) < 2:
                 continue
-            lr_te = fit_predict_logreg(
-                X_id_bp[tr_idx], id_labels[tr_idx], None, X_id_bp[te_idx], seed=seed + fold_i
-            )
-            lr_ood = fit_predict_logreg(
-                X_id_bp[tr_idx], id_labels[tr_idx], None, X_ftd_bp, seed=seed + fold_i
+            n_te = int(te_idx.shape[0])
+            lr_all = fit_predict_logreg(
+                X_id_bp[tr_idx],
+                id_labels[tr_idx],
+                None,
+                np.vstack([X_id_bp[te_idx], X_ftd_bp]),
+                seed=seed + fold_i,
             )
             bp_suites.append(
                 run_ood_audit_suite(
-                    lr_te["train_embeddings"],
+                    lr_all["train_embeddings"],
                     id_labels[tr_idx],
-                    lr_te["test_embeddings"],
-                    lr_ood["test_embeddings"],
-                    id_logits=lr_te["logits"],
-                    ood_logits=lr_ood["logits"],
+                    lr_all["test_embeddings"][:n_te],
+                    lr_all["test_embeddings"][n_te:],
+                    id_train_groups=id_subjects[tr_idx],
+                    id_logits=lr_all["logits"][:n_te],
+                    ood_logits=lr_all["logits"][n_te:],
                 )
             )
 
-            lc_te = fit_predict_logreg(
-                X_id_cov[tr_idx], id_labels[tr_idx], None, X_id_cov[te_idx], seed=seed + fold_i
-            )
-            lc_ood = fit_predict_logreg(
-                X_id_cov[tr_idx], id_labels[tr_idx], None, X_ftd_cov, seed=seed + fold_i
+            lc_all = fit_predict_logreg(
+                X_id_cov[tr_idx],
+                id_labels[tr_idx],
+                None,
+                np.vstack([X_id_cov[te_idx], X_ftd_cov]),
+                seed=seed + fold_i,
             )
             cov_suites.append(
                 run_ood_audit_suite(
-                    lc_te["train_embeddings"],
+                    lc_all["train_embeddings"],
                     id_labels[tr_idx],
-                    lc_te["test_embeddings"],
-                    lc_ood["test_embeddings"],
-                    id_logits=lc_te["logits"],
-                    ood_logits=lc_ood["logits"],
+                    lc_all["test_embeddings"][:n_te],
+                    lc_all["test_embeddings"][n_te:],
+                    id_train_groups=id_subjects[tr_idx],
+                    id_logits=lc_all["logits"][:n_te],
+                    ood_logits=lc_all["logits"][n_te:],
                 )
             )
         _log_progress(f"OOD regime 1 (same_hw_clinical_ds004504): finished seed={seed}", t_s)
 
+    subj_p_gt_n = run_subject_level_p_gt_n_ood(
+        X_id_bp, id_labels, id_subjects, X_ftd_bp, ftd_subjects, seeds=seeds, k=5
+    )
     _log_progress(
         f"OOD regime 1 (same_hw_clinical_ds004504): done ({len(bp_suites)} seed-folds)", t0
     )
@@ -1475,6 +1466,7 @@ def _run_clinical_same_hw_ood(
         "n_seed_folds": len(bp_suites),
         "log_bandpower": _aggregate_ood_suites(bp_suites),
         "log_cov_tangent": _aggregate_ood_suites(cov_suites),
+        "subject_level_p_gt_n_ood": subj_p_gt_n,
     }
 
 
@@ -1552,6 +1544,7 @@ def _run_cognitive_context_same_hw_ood(
                         y_id_dummy[tr_idx],
                         X_te_s,
                         X_ood_s,
+                        id_train_groups=id_subjects[tr_idx],
                         id_logits=None,
                         ood_logits=None,
                     )
@@ -1622,9 +1615,11 @@ def run_ds006110_ood_benchmark(
         t_load,
     )
 
-    # Task-4class decoding within ds006110 under subject-grouped CV.
+    # Task-4class decoding within ds006110 under subject-grouped CV (with full calibration OOF).
     psi_task_bp_seeds: list[dict[str, Any]] = []
     psi_task_cov_seeds: list[dict[str, Any]] = []
+    psi_task_bp_cal_seeds: list[dict[str, Any]] = []
+    psi_task_cov_cal_seeds: list[dict[str, Any]] = []
     psi_task_audit: dict[str, Any] = {}
     if len(set(ep_psi.subjects.tolist())) >= 2 and len(set(ep_psi.labels.tolist())) >= 2:
         t_task = time.perf_counter()
@@ -1659,7 +1654,9 @@ def run_ds006110_ood_benchmark(
             )
             psi_task_bp_seeds.append(r_bp["metrics"])
             psi_task_cov_seeds.append(r_cov["metrics"])
-        _log_progress("ds006110/task_4class: finished decoding", t_task)
+            psi_task_bp_cal_seeds.append(r_bp["calibration_oof"])
+            psi_task_cov_cal_seeds.append(r_cov["calibration_oof"])
+        _log_progress("ds006110/task_4class: finished decoding + calibration", t_task)
 
     # Task-matched resting_state session shift (ses-01 vs ses-02 psilocybin).
     task_names = ep_psi.epoch_metadata.get("task_name", np.array([]))
@@ -1734,90 +1731,208 @@ def run_ds006110_ood_benchmark(
     else:
         session_shift_results = {"status": "skipped_insufficient_matched_resting_state"}
 
-    # Regime 1: Same-hardware clinical OOD (ds004504 AD+CN -> FTD).
-    clinical_ood = _run_clinical_same_hw_ood(data_root, seeds=seeds, max_subjects=max_subjects)
+    # Load ds004504 3-class once and share extracted arrays across Regimes 1 and 3.
+    t_45 = time.perf_counter()
+    _log_progress("OOD shared load: loading ds004504 (3class) once for Regimes 1 & 3")
+    cohort_45 = load_bids_dataset(
+        "ds004504", data_root, task_mode="3class", max_subjects=max_subjects
+    )
+    ep_45 = assemble_epoched_cohort(cohort_45, l_freq=1.0, h_freq=45.0, apply_car=True)
+    del cohort_45
+    gc.collect()
+    X_id_bp = extract_log_bandpower(ep_45.data_v, sfreq=ep_45.sfreq, h_freq=45.0)
+    X_id_cov = extract_log_cov_tangent(ep_45.data_v, apply_car=True)
+    X_id_volt = extract_raw_volt_spatial_energies(ep_45.data_v, sfreq=ep_45.sfreq, h_freq=45.0)
+    id_subjects_3c = ep_45.subjects
+    id_labels_3c = ep_45.labels
+    del ep_45
+    gc.collect()
+    _log_progress(
+        f"OOD shared load: ds004504 ready ({len(set(id_subjects_3c.tolist()))} subj, "
+        f"{int(id_labels_3c.shape[0])} epochs)",
+        t_45,
+    )
+
+    # Regime 1: Same-hardware clinical OOD (ds004504 AD+CN -> FTD; 0=AD, 1=FTD, 2=CN).
+    adcn_mask = id_labels_3c != 1
+    ftd_mask = id_labels_3c == 1
+    adcn_labels = np.where(id_labels_3c[adcn_mask] == 0, 1, 0).astype(np.int64)
+    if (
+        np.any(adcn_mask)
+        and np.any(ftd_mask)
+        and len(set(id_subjects_3c[adcn_mask].tolist())) >= 2
+        and len(set(adcn_labels.tolist())) >= 2
+    ):
+        clinical_ood = _run_clinical_same_hw_ood(
+            data_root,
+            seeds=seeds,
+            max_subjects=max_subjects,
+            preloaded=(
+                X_id_bp[adcn_mask],
+                X_id_cov[adcn_mask],
+                adcn_labels,
+                id_subjects_3c[adcn_mask],
+                X_id_bp[ftd_mask],
+                X_id_cov[ftd_mask],
+                id_subjects_3c[ftd_mask],
+            ),
+        )
+    else:
+        clinical_ood = {"status": "skipped_missing_groups"}
+    del X_id_cov
+    gc.collect()
 
     # Regime 2: Same-hardware cognitive-context OOD (ds006110 Resting_state ses-01 -> others).
     cognitive_ood = _run_cognitive_context_same_hw_ood(ep_psi, X_psi_bp, seeds=seeds)
+    r2_subj_p_gt_n: dict[str, Any] = {}
+    id_mask_r2 = (ses_labels == 0) & (task_names == "resting_state")
+    if np.any(id_mask_r2):
+        r2_targets = {
+            "video_ses01_eyes_open": (ses_labels == 0) & (task_names == "video"),
+            "first_music_ses01": (ses_labels == 0) & (task_names == "first_music"),
+            "guided_meditation_ses01": (ses_labels == 0) & (task_names == "guided_meditation"),
+            "resting_state_ses02_psilocybin": (ses_labels == 1) & (task_names == "resting_state"),
+        }
+        y_id_r2_dummy = np.zeros(int(np.count_nonzero(id_mask_r2)), dtype=np.int64)
+        for tgt_name, t_mask in r2_targets.items():
+            if np.any(t_mask):
+                r2_subj_p_gt_n[tgt_name] = run_subject_level_p_gt_n_ood(
+                    X_psi_bp[id_mask_r2],
+                    y_id_r2_dummy,
+                    ep_psi.subjects[id_mask_r2],
+                    X_psi_bp[t_mask],
+                    ep_psi.subjects[t_mask],
+                    seeds=seeds,
+                    k=5,
+                    paired_id_ood_by_subject=True,
+                )
 
     # Regime 3: Cross-dataset hardware-shift control (all 3 seeds x 5 folds).
     t_reg3 = time.perf_counter()
-    _log_progress("OOD regime 3 (cross_dataset_hardware_shift_control): loading cohorts")
-    cohort_id = load_bids_dataset(
-        "ds004504", data_root, task_mode="3class", max_subjects=max_subjects
-    )
+    _log_progress("OOD regime 3 (cross_dataset_hardware_shift_control): loading ds003969")
     cohort_med = load_bids_dataset(
         "ds003969", data_root, task_mode="med_vs_think", max_subjects=max_subjects
     )
-    ep_id = assemble_epoched_cohort(cohort_id, l_freq=1.0, h_freq=45.0, apply_car=True)
     ep_med = assemble_epoched_cohort(cohort_med, l_freq=1.0, h_freq=45.0, apply_car=True)
-    del cohort_id, cohort_med
+    del cohort_med
     gc.collect()
-    X_id_bp = extract_log_bandpower(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
     X_med_bp = extract_log_bandpower(ep_med.data_v, sfreq=ep_med.sfreq, h_freq=45.0)
-    X_id_volt = extract_raw_volt_spatial_energies(ep_id.data_v, sfreq=ep_id.sfreq, h_freq=45.0)
     X_med_volt = extract_raw_volt_spatial_energies(ep_med.data_v, sfreq=ep_med.sfreq, h_freq=45.0)
-    id_subjects_3c = ep_id.subjects
-    id_labels_3c = ep_id.labels
-    del ep_id, ep_med
+    med_subjects = ep_med.subjects
+    psi_subjects = ep_psi.subjects
+    del ep_med
     gc.collect()
 
-    med_bp_suites, med_volt_suites = [], []
-    psi_bp_suites, psi_volt_suites = [], []
+    med_bp_suites, med_volt_suites, med_volt_std_suites = [], [], []
+    psi_bp_suites, psi_volt_suites, psi_volt_std_suites = [], [], []
     if len(set(id_subjects_3c.tolist())) >= 2 and len(set(id_labels_3c.tolist())) >= 2:
+        n_med = int(X_med_bp.shape[0])
         for seed in seeds:
             t_s = time.perf_counter()
             id_folds = make_subject_group_cv(id_subjects_3c, id_labels_3c, n_splits=5, seed=seed)
             for fold_i, (id_tr, id_te) in enumerate(id_folds):
                 if len(set(id_labels_3c[id_tr].tolist())) < 2:
                     continue
-                lr_id = fit_predict_logreg(
+                n_te = int(id_te.shape[0])
+                lr_all = fit_predict_logreg(
                     X_id_bp[id_tr],
                     id_labels_3c[id_tr],
                     None,
-                    X_id_bp[id_te],
+                    np.vstack([X_id_bp[id_te], X_med_bp, X_psi_bp]),
                     seed=seed + fold_i,
                 )
-                lr_med = fit_predict_logreg(
-                    X_id_bp[id_tr], id_labels_3c[id_tr], None, X_med_bp, seed=seed + fold_i
-                )
-                lr_psi = fit_predict_logreg(
-                    X_id_bp[id_tr], id_labels_3c[id_tr], None, X_psi_bp, seed=seed + fold_i
-                )
+                emb_te = lr_all["test_embeddings"][:n_te]
+                emb_med = lr_all["test_embeddings"][n_te : n_te + n_med]
+                emb_psi = lr_all["test_embeddings"][n_te + n_med :]
+                lg_te = lr_all["logits"][:n_te]
+                lg_med = lr_all["logits"][n_te : n_te + n_med]
+                lg_psi = lr_all["logits"][n_te + n_med :]
+                tr_grp = id_subjects_3c[id_tr]
+
                 med_bp_suites.append(
                     run_ood_audit_suite(
-                        lr_id["train_embeddings"],
+                        lr_all["train_embeddings"],
                         id_labels_3c[id_tr],
-                        lr_id["test_embeddings"],
-                        lr_med["test_embeddings"],
-                        id_logits=lr_id["logits"],
-                        ood_logits=lr_med["logits"],
+                        emb_te,
+                        emb_med,
+                        id_train_groups=tr_grp,
+                        id_logits=lg_te,
+                        ood_logits=lg_med,
                     )
                 )
                 med_volt_suites.append(
                     run_ood_audit_suite(
-                        X_id_volt[id_tr], id_labels_3c[id_tr], X_id_volt[id_te], X_med_volt
+                        X_id_volt[id_tr],
+                        id_labels_3c[id_tr],
+                        X_id_volt[id_te],
+                        X_med_volt,
+                        id_train_groups=tr_grp,
+                        standardize=False,
+                    )
+                )
+                med_volt_std_suites.append(
+                    run_ood_audit_suite(
+                        X_id_volt[id_tr],
+                        id_labels_3c[id_tr],
+                        X_id_volt[id_te],
+                        X_med_volt,
+                        id_train_groups=tr_grp,
+                        standardize=True,
                     )
                 )
                 psi_bp_suites.append(
                     run_ood_audit_suite(
-                        lr_id["train_embeddings"],
+                        lr_all["train_embeddings"],
                         id_labels_3c[id_tr],
-                        lr_id["test_embeddings"],
-                        lr_psi["test_embeddings"],
-                        id_logits=lr_id["logits"],
-                        ood_logits=lr_psi["logits"],
+                        emb_te,
+                        emb_psi,
+                        id_train_groups=tr_grp,
+                        id_logits=lg_te,
+                        ood_logits=lg_psi,
                     )
                 )
                 psi_volt_suites.append(
                     run_ood_audit_suite(
-                        X_id_volt[id_tr], id_labels_3c[id_tr], X_id_volt[id_te], X_psi_volt
+                        X_id_volt[id_tr],
+                        id_labels_3c[id_tr],
+                        X_id_volt[id_te],
+                        X_psi_volt,
+                        id_train_groups=tr_grp,
+                        standardize=False,
+                    )
+                )
+                psi_volt_std_suites.append(
+                    run_ood_audit_suite(
+                        X_id_volt[id_tr],
+                        id_labels_3c[id_tr],
+                        X_id_volt[id_te],
+                        X_psi_volt,
+                        id_train_groups=tr_grp,
+                        standardize=True,
                     )
                 )
             _log_progress(
                 f"OOD regime 3 (cross_dataset_hardware_shift_control): finished seed={seed}", t_s
             )
 
+    r3_med_subj = run_subject_level_p_gt_n_ood(
+        X_id_bp, id_labels_3c, id_subjects_3c, X_med_bp, med_subjects, seeds=seeds, k=5
+    )
+    r3_psi_subj = run_subject_level_p_gt_n_ood(
+        X_id_bp, id_labels_3c, id_subjects_3c, X_psi_bp, psi_subjects, seeds=seeds, k=5
+    )
+    r3_psi_rest_subj: dict[str, Any] = {"status": "skipped_no_ses01_rest"}
+    if np.any(id_mask_r2):
+        r3_psi_rest_subj = run_subject_level_p_gt_n_ood(
+            X_id_bp,
+            id_labels_3c,
+            id_subjects_3c,
+            X_psi_bp[id_mask_r2],
+            psi_subjects[id_mask_r2],
+            seeds=seeds,
+            k=5,
+        )
+    inter_session_day_gaps = extract_ds006110_inter_session_day_gaps(data_root)
     _log_progress(
         f"OOD regime 3 (cross_dataset_hardware_shift_control): done "
         f"({len(med_bp_suites)} seed-folds)",
@@ -1830,10 +1945,22 @@ def run_ds006110_ood_benchmark(
         "ds004504_id_vs_ds003969_ood": {
             "log_bandpower": _aggregate_ood_suites(med_bp_suites),
             "raw_volt_spatial_energies": _aggregate_ood_suites(med_volt_suites),
+            "raw_volt_spatial_energies_standardized": _aggregate_ood_suites(med_volt_std_suites),
         },
         "ds004504_id_vs_ds006110_ood": {
             "log_bandpower": _aggregate_ood_suites(psi_bp_suites),
             "raw_volt_spatial_energies": _aggregate_ood_suites(psi_volt_suites),
+            "raw_volt_spatial_energies_standardized": _aggregate_ood_suites(psi_volt_std_suites),
+        },
+    }
+
+    subject_level_p_gt_n_ood = {
+        "same_hardware_clinical_ood_ds004504": clinical_ood.get("subject_level_p_gt_n_ood"),
+        "same_hardware_cognitive_context_ood_ds006110": r2_subj_p_gt_n,
+        "cross_dataset_hardware_shift_control": {
+            "ds004504_id_vs_ds003969_ood": r3_med_subj,
+            "ds004504_id_vs_ds006110_ood": r3_psi_subj,
+            "ds004504_id_vs_ds006110_ses01_rest_ood": r3_psi_rest_subj,
         },
     }
 
@@ -1848,17 +1975,23 @@ def run_ds006110_ood_benchmark(
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "provenance": prov,
         "qc_summary": ep_psi.qc_summary,
+        "inter_session_day_gaps": inter_session_day_gaps,
         "metadata_csv": csv_meta,
         "task_4class_audit": psi_task_audit,
         "task_4class_results": {
             "BandPowerLogReg": summarize_across_seeds(psi_task_bp_seeds),
             "LogCovTangentLogReg": summarize_across_seeds(psi_task_cov_seeds),
         },
+        "task_4class_calibration_oof": {
+            "BandPowerLogReg": psi_task_bp_cal_seeds,
+            "LogCovTangentLogReg": psi_task_cov_cal_seeds,
+        },
         "session_shift_audit": session_shift_audit,
         "session_shift_results": session_shift_results,
         "same_hardware_clinical_ood_ds004504": clinical_ood,
         "same_hardware_cognitive_context_ood_ds006110": cognitive_ood,
         "cross_dataset_hardware_shift_control": cross_dataset_control,
+        "subject_level_p_gt_n_ood": subject_level_p_gt_n_ood,
     }
     _write_json(out_dir / "ds006110_ood_benchmark.json", payload)
     return payload
@@ -1916,6 +2049,8 @@ def run_all_benchmarks(
                 "same_hardware_cognitive_context_ood_ds006110"
             ],
             "cross_dataset_hardware_shift_control": r3["cross_dataset_hardware_shift_control"],
+            "subject_level_p_gt_n_ood": r3.get("subject_level_p_gt_n_ood"),
+            "inter_session_day_gaps": r3.get("inter_session_day_gaps"),
         },
     }
     _write_json(Path(results_dir) / "summary.json", summary)

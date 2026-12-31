@@ -1,13 +1,15 @@
 {
-  "created_utc": "2026-12-30T17:46:21.877801+00:00",
-  "eeg_leakguard_cli_version": "eeg-leakguard 0.2.0",
+  "created_utc": "2026-12-31T13:23:09.031470+00:00",
+  "eeg_leakguard_cli_version": "eeg-leakguard 0.2.1",
   "eeg_leakguard_provenance": {
-    "version": "0.1.0",
-    "git_sha": "213d747b87233627815467f66e9770db85862b53"
+    "version": "0.2.1",
+    "git_sha": "9d1a376ac473aaf9bcb6bb429449db775a7948c6"
   },
   "expected_contract": {
     "clean_subject_grouped_exit_code": 0,
-    "leaked_random_epoch_exit_code": 2
+    "leaked_random_epoch_exit_code": 2,
+    "temporal_within_subject_allowed_exit_code": 0,
+    "temporal_overlap_exit_code": 2
   },
   "compression": {
     "ds004504_epochs_meta": {
@@ -16,7 +18,7 @@
       "compressed_bytes": 131478
     }
   },
-  "note": "audit-overlap uses a per-recording group key (subject|session|block) added in a temporary copy so intervals from different subjects are not conflated. ds003969_epochs_meta.csv stores the naive full-recording 60/40 temporal split (31 boundary-crossing overlaps, matching within_subject_temporal_naive_comparison). ds004504_epochs_meta.csv was gzip-compressed to ds004504_epochs_meta.csv.gz after verification to stay under the 1 MB tracked file limit.",
+  "note": "Clean and leaked fold-0 splits are built with StratifiedGroupKFold and StratifiedKFold (n_splits=5, shuffle=True, random_state=42) matching the benchmark JSON audits. audit-overlap uses a per-recording group key (subject|session|block). Raw overlap_pairs arrays are omitted from the saved summary to keep the artifact compact. ds003969_epochs_meta.csv stores the window-before-split 60/40 temporal split (31 boundary-crossing overlaps, matching window_before_split_overlap_check).",
   "checks": {
     "ds004504_clean_audit_splits": {
       "exit_code": 0,
@@ -46,12 +48,26 @@
           "max_overlap_duration": 0.0,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [],
+          "summary": {
+            "leakage_detected": false,
+            "min_signed_gap_observed": null,
+            "min_non_overlapping_gap_observed": null,
+            "total_proximity_violations": 0,
+            "n_groups": 88,
+            "n_splits": 2,
+            "overlap_pairs_truncated": false,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
         "n_findings": 0,
         "finding_codes": []
@@ -69,8 +85,12 @@
           "min_temporal_gap_observed": null
         },
         "overlap": null,
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 3,
+        "finding_codes": [
+          "SPLIT_BLOCK_LEAKAGE",
+          "SPLIT_SESSION_LEAKAGE",
+          "SPLIT_SUBJECT_LEAKAGE"
+        ]
       },
       "stderr": ""
     },
@@ -82,19 +102,48 @@
         "overlap": {
           "status": "fail",
           "n_windows": 33006,
-          "cross_split_interval_overlaps": 10337,
+          "cross_split_interval_overlaps": 10285,
           "max_overlap_duration": 1.9920000000000186,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [
+            {
+              "code": "WINDOW_INTERVAL_OVERLAP",
+              "module": "overlap",
+              "severity": "error",
+              "category": "leakage",
+              "message": "Detected 10285 cross-split overlapping window pair(s) (max overlap duration=1.9920000000000186).",
+              "details": {
+                "n_overlaps": 10285,
+                "max_overlap_duration": 1.9920000000000186,
+                "min_signed_gap_observed": -1.9920000000000186
+              }
+            }
+          ],
+          "summary": {
+            "leakage_detected": true,
+            "min_signed_gap_observed": -1.9920000000000186,
+            "min_non_overlapping_gap_observed": 0.007999999999981355,
+            "total_proximity_violations": 10285,
+            "n_groups": 88,
+            "n_splits": 2,
+            "overlap_pairs_truncated": true,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 1,
+        "finding_codes": [
+          "WINDOW_INTERVAL_OVERLAP"
+        ]
       },
       "stderr": ""
     },
@@ -109,8 +158,12 @@
           "min_temporal_gap_observed": null
         },
         "overlap": null,
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 3,
+        "finding_codes": [
+          "SPLIT_BLOCK_LEAKAGE",
+          "SPLIT_SESSION_LEAKAGE",
+          "SPLIT_SUBJECT_LEAKAGE"
+        ]
       },
       "stderr": ""
     },
@@ -125,8 +178,12 @@
           "min_temporal_gap_observed": null
         },
         "overlap": null,
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 3,
+        "finding_codes": [
+          "SPLIT_BLOCK_OVERLAP_ALLOWED",
+          "SPLIT_SESSION_OVERLAP_ALLOWED",
+          "SPLIT_SUBJECT_OVERLAP_ALLOWED"
+        ]
       },
       "stderr": ""
     },
@@ -142,15 +199,44 @@
           "max_overlap_duration": 1.9920000000000186,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [
+            {
+              "code": "WINDOW_INTERVAL_OVERLAP",
+              "module": "overlap",
+              "severity": "error",
+              "category": "leakage",
+              "message": "Detected 31 cross-split overlapping window pair(s) (max overlap duration=1.9920000000000186).",
+              "details": {
+                "n_overlaps": 31,
+                "max_overlap_duration": 1.9920000000000186,
+                "min_signed_gap_observed": -1.9920000000000186
+              }
+            }
+          ],
+          "summary": {
+            "leakage_detected": true,
+            "min_signed_gap_observed": -1.9920000000000186,
+            "min_non_overlapping_gap_observed": 0.007999999999981355,
+            "total_proximity_violations": 31,
+            "n_groups": 32,
+            "n_splits": 2,
+            "overlap_pairs_truncated": false,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 1,
+        "finding_codes": [
+          "WINDOW_INTERVAL_OVERLAP"
+        ]
       },
       "stderr": ""
     },
@@ -182,12 +268,26 @@
           "max_overlap_duration": 0.0,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [],
+          "summary": {
+            "leakage_detected": false,
+            "min_signed_gap_observed": null,
+            "min_non_overlapping_gap_observed": null,
+            "total_proximity_violations": 0,
+            "n_groups": 32,
+            "n_splits": 2,
+            "overlap_pairs_truncated": false,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
         "n_findings": 0,
         "finding_codes": []
@@ -205,8 +305,12 @@
           "min_temporal_gap_observed": null
         },
         "overlap": null,
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 3,
+        "finding_codes": [
+          "SPLIT_BLOCK_LEAKAGE",
+          "SPLIT_SESSION_LEAKAGE",
+          "SPLIT_SUBJECT_LEAKAGE"
+        ]
       },
       "stderr": ""
     },
@@ -218,19 +322,48 @@
         "overlap": {
           "status": "fail",
           "n_windows": 8906,
-          "cross_split_interval_overlaps": 2787,
+          "cross_split_interval_overlaps": 2795,
           "max_overlap_duration": 1.9920000000000186,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [
+            {
+              "code": "WINDOW_INTERVAL_OVERLAP",
+              "module": "overlap",
+              "severity": "error",
+              "category": "leakage",
+              "message": "Detected 2795 cross-split overlapping window pair(s) (max overlap duration=1.9920000000000186).",
+              "details": {
+                "n_overlaps": 2795,
+                "max_overlap_duration": 1.9920000000000186,
+                "min_signed_gap_observed": -1.9920000000000186
+              }
+            }
+          ],
+          "summary": {
+            "leakage_detected": true,
+            "min_signed_gap_observed": -1.9920000000000186,
+            "min_non_overlapping_gap_observed": 0.007999999999981355,
+            "total_proximity_violations": 2795,
+            "n_groups": 32,
+            "n_splits": 2,
+            "overlap_pairs_truncated": true,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 1,
+        "finding_codes": [
+          "WINDOW_INTERVAL_OVERLAP"
+        ]
       },
       "stderr": ""
     },
@@ -240,7 +373,7 @@
       "details": {
         "splits": {
           "status": "pass",
-          "n_samples": 12365,
+          "n_samples": 12439,
           "n_folds": null,
           "min_temporal_gap_observed": null
         },
@@ -257,17 +390,31 @@
         "splits": null,
         "overlap": {
           "status": "pass",
-          "n_windows": 12365,
+          "n_windows": 12439,
           "cross_split_interval_overlaps": 0,
           "max_overlap_duration": 0.0,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [],
+          "summary": {
+            "leakage_detected": false,
+            "min_signed_gap_observed": null,
+            "min_non_overlapping_gap_observed": null,
+            "total_proximity_violations": 0,
+            "n_groups": 87,
+            "n_splits": 2,
+            "overlap_pairs_truncated": false,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
         "n_findings": 0,
         "finding_codes": []
@@ -280,13 +427,17 @@
       "details": {
         "splits": {
           "status": "fail",
-          "n_samples": 12365,
+          "n_samples": 12439,
           "n_folds": null,
           "min_temporal_gap_observed": null
         },
         "overlap": null,
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 3,
+        "finding_codes": [
+          "SPLIT_BLOCK_LEAKAGE",
+          "SPLIT_SESSION_LEAKAGE",
+          "SPLIT_SUBJECT_LEAKAGE"
+        ]
       },
       "stderr": ""
     },
@@ -297,20 +448,49 @@
         "splits": null,
         "overlap": {
           "status": "fail",
-          "n_windows": 12365,
-          "cross_split_interval_overlaps": 3830,
+          "n_windows": 12439,
+          "cross_split_interval_overlaps": 3854,
           "max_overlap_duration": 1.9920000000001892,
           "guard_band": 0.0,
           "guard_band_violations": 0,
+          "guard_band_violation_pairs": [],
           "exact_duplicate_pairs": 0,
+          "exact_duplicate_examples": [],
           "near_duplicate_metric": null,
           "near_duplicate_threshold": null,
           "near_duplicate_pairs": 0,
           "max_cross_split_similarity": null,
-          "guard_band_curve": null
+          "near_duplicate_examples": [],
+          "guard_band_curve": null,
+          "findings": [
+            {
+              "code": "WINDOW_INTERVAL_OVERLAP",
+              "module": "overlap",
+              "severity": "error",
+              "category": "leakage",
+              "message": "Detected 3854 cross-split overlapping window pair(s) (max overlap duration=1.9920000000001892).",
+              "details": {
+                "n_overlaps": 3854,
+                "max_overlap_duration": 1.9920000000001892,
+                "min_signed_gap_observed": -1.9920000000001892
+              }
+            }
+          ],
+          "summary": {
+            "leakage_detected": true,
+            "min_signed_gap_observed": -1.9920000000001892,
+            "min_non_overlapping_gap_observed": 0.007999999999810825,
+            "total_proximity_violations": 3854,
+            "n_groups": 87,
+            "n_splits": 2,
+            "overlap_pairs_truncated": true,
+            "guard_band_violation_pairs_truncated": false
+          }
         },
-        "n_findings": 0,
-        "finding_codes": []
+        "n_findings": 1,
+        "finding_codes": [
+          "WINDOW_INTERVAL_OVERLAP"
+        ]
       },
       "stderr": ""
     }

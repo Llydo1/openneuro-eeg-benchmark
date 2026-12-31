@@ -219,6 +219,57 @@ def test_ds006110_event_task_slicing_and_usb_exclusion() -> None:
     assert music_segs[0]["duration_sec"] == pytest.approx(332.0)
 
 
+def test_ds006110_restart_lead_in_and_stray_marker_recovery() -> None:
+    # Real pattern from sub-PC006_ses-01: aborted Video lead-in across USB disconnect
+    # followed by the intact 300.054 s Video block.
+    pc006_rows = [
+        {"onset": "0.0", "trial_type": "New Segment/"},
+        {"onset": "34.928", "trial_type": "Video/V  1"},
+        {"onset": "88.48", "trial_type": "Comment/ControlBox is not connected via USB"},
+        {"onset": "88.52", "trial_type": "Comment/actiCAP USB Power On"},
+        {"onset": "213.446", "trial_type": "Video/V  1"},
+        {"onset": "513.5", "trial_type": "Video/V  1"},
+        {"onset": "597.652", "trial_type": "Resting_state/R  1"},
+        {"onset": "897.638", "trial_type": "Resting_state/R  1"},
+    ]
+    ivs6, qc6 = parse_ds006110_task_intervals(pc006_rows, recording_duration_sec=1000.0)
+    vid6 = [iv for iv in ivs6 if iv["task"] == "video"]
+    assert len(vid6) == 1
+    assert vid6[0]["start_sec"] == pytest.approx(213.446)
+    assert vid6[0]["end_sec"] == pytest.approx(513.5)
+    assert vid6[0]["duration_sec"] == pytest.approx(300.054)
+    assert any(m["reason"] == "aborted_restart_lead_in" for m in qc6["rejected_markers"])
+
+    # Real pattern from sub-PC001_ses-01: stray Guided_meditation marker 1.15 s after
+    # Resting_state (aborted 69.14 s interleaved span -> MUST be rejected, never paired!).
+    pc001_rows = [
+        {"onset": "0.0", "trial_type": "New Segment/"},
+        {"onset": "297.8", "trial_type": "Resting_state/R  1"},
+        {"onset": "298.95", "trial_type": "Guided_meditation/G  1"},
+        {"onset": "366.936", "trial_type": "Resting_state/R  1"},
+        {"onset": "368.286", "trial_type": "Guided_meditation/G  1"},
+        {"onset": "668.304", "trial_type": "Guided_meditation/G  1"},
+    ]
+    ivs1, qc1 = parse_ds006110_task_intervals(pc001_rows, recording_duration_sec=700.0)
+    rest1 = [iv for iv in ivs1 if iv["task"] == "resting_state"]
+    med1 = [iv for iv in ivs1 if iv["task"] == "guided_meditation"]
+    assert len(rest1) == 0
+    assert len(med1) == 1
+    assert med1[0]["start_sec"] == pytest.approx(368.286)
+    assert med1[0]["end_sec"] == pytest.approx(668.304)
+    assert any(
+        m["onset_sec"] == pytest.approx(297.8) and m["reason"] == "interleaved_aborted_transition"
+        for m in qc1["rejected_markers"]
+    )
+    assert any(
+        m["onset_sec"] == pytest.approx(298.95) and m["reason"] == "aborted_restart_lead_in"
+        for m in qc1["rejected_markers"]
+    )
+    # Non-overlapping chronological invariant on all returned intervals.
+    for iv_a, iv_b in zip(ivs1, ivs1[1:], strict=False):
+        assert iv_b["start_sec"] >= iv_a["end_sec"]
+
+
 def test_downloader_blocks_mri_and_writes_manifest(tmp_path: Path) -> None:
     fake_keys = [
         {"key": "ds006110/dataset_description.json", "size": 100},
@@ -456,14 +507,46 @@ def test_split_protocols_and_eeg_leakguard_audits() -> None:
         rand_folds, subjects=subjects, labels=labels, starts=starts, ends=ends, groups=subjects
     )
     assert rand_audit["exit_code"] == 2
+    assert rand_audit["status"] == "fail"
     assert len(rand_audit["subject_overlaps"]) > 0
+    assert rand_audit["overlap_all_folds"]["n_folds_audited"] == 5
+    assert rand_audit["overlap_all_folds"]["exit_code"] == 2
 
+    # Ensure already subject-prefixed session/block IDs are not double-prefixed,
+    # and interval overlap in a non-zero fold still sets status="fail" and exit_code=2.
+    prefixed_ses = np.array([f"{s}__ses-01" for s in subjects])
     grp_folds = make_subject_group_cv(subjects, labels, n_splits=5, seed=42)
     grp_audit = audit_cv_protocol(
-        grp_folds, subjects=subjects, labels=labels, starts=starts, ends=ends, groups=subjects
+        grp_folds,
+        subjects=subjects,
+        labels=labels,
+        sessions=prefixed_ses,
+        starts=starts,
+        ends=ends,
+        groups=subjects,
     )
     assert grp_audit["exit_code"] == 0
+    assert grp_audit["status"] == "pass"
     assert grp_audit["subject_overlaps"] == {}
+    assert grp_audit["overlap_all_folds"]["total_cross_split_interval_overlaps"] == 0
+
+    # Fold-1 overlap only: fold 0 is clean, fold 1 overlaps -> overall MUST fail.
+    tr0 = np.array([0, 1, 2, 3])
+    te0 = np.array([4, 5])
+    tr1 = np.array([0, 2, 4, 5])
+    te1 = np.array([1, 3])
+    ov_audit = audit_cv_protocol(
+        [(tr0, te0), (tr1, te1)],
+        subjects=np.array(["a", "b", "c", "d", "e", "f"]),
+        labels=np.array([0, 1, 0, 1, 0, 1]),
+        starts=np.array([0.0, 2.0, 10.0, 12.0, 20.0, 22.0]),
+        ends=np.array([4.0, 6.0, 14.0, 16.0, 24.0, 26.0]),
+        groups=np.array(["g1", "g1", "g2", "g2", "g3", "g3"]),
+    )
+    assert ov_audit["overlap_fold0"]["exit_code"] == 0
+    assert ov_audit["overlap_all_folds"]["n_folds_with_overlap"] == 1
+    assert ov_audit["exit_code"] == 2
+    assert ov_audit["status"] == "fail"
 
     temp_splits = make_within_subject_temporal_split(starts, subjects, train_frac=0.6)
     temp_audit = audit_temporal_protocol(
@@ -563,6 +646,8 @@ def test_metrics_cluster_bootstrap_calibration_and_ood_suite() -> None:
     assert cal["pooled_ece"] >= 0.0
     assert cal["subject_macro_brier"] is not None
     assert cal["subject_macro_nll"] is not None
+    assert "findings" in cal and isinstance(cal["findings"], list)
+    assert "subject_level_summary" in cal
     if cal["temperature_scaling"] is not None:
         assert cal["frac_subjects_worsened_by_global_T"] is not None
         assert 0.0 <= cal["frac_subjects_worsened_by_global_T"] <= 1.0
@@ -571,6 +656,7 @@ def test_metrics_cluster_bootstrap_calibration_and_ood_suite() -> None:
     rng = np.random.default_rng(123)
     X_tr = rng.standard_normal((40, 6))
     y_tr = np.array([0] * 20 + [1] * 20, dtype=np.int64)
+    g_tr = np.array([f"s{i % 4}" for i in range(40)])
     X_id = rng.standard_normal((15, 6))
     X_ood = rng.standard_normal((15, 6)) + 5.0
     ood = run_ood_audit_suite(
@@ -578,11 +664,61 @@ def test_metrics_cluster_bootstrap_calibration_and_ood_suite() -> None:
         y_tr,
         X_id,
         X_ood,
+        id_train_groups=g_tr,
         id_logits=rng.standard_normal((15, 2)),
         ood_logits=rng.standard_normal((15, 2)),
+        standardize=True,
     )
     assert set(ood.keys()) == {"mahalanobis_ledoit_wolf", "knn_l2_norm", "knn_l2_raw", "msp"}
     assert ood["mahalanobis_ledoit_wolf"]["auroc"] > 0.9
+    assert "effective_tpr_at_threshold" in ood["mahalanobis_ledoit_wolf"]
+    assert ood["mahalanobis_ledoit_wolf"]["effective_tpr_at_threshold"] == pytest.approx(1.0)
+    assert (
+        "OOD_PSEUDOREPLICATION_LOW_EFFECTIVE_N"
+        in ood["mahalanobis_ledoit_wolf"]["finding_codes"]
+    )
+
+    # Subject-level majority vote (single-label vs multi-label) and p > N_subjects OOD + LOSO.
+    from openneuro_eeg_benchmark.eval.analyses import (
+        compute_subject_majority_metrics,
+        run_subject_level_p_gt_n_ood,
+    )
+
+    maj = compute_subject_majority_metrics(
+        np.array([0, 0, 0, 1, 1, 1]),
+        np.array(["s0", "s0", "s0", "s1", "s1", "s1"]),
+        np.array([0, 0, 1, 1, 1, 0]),
+        n_classes=2,
+    )
+    assert maj["applicable"] is True
+    assert maj["subject_majority_balanced_accuracy"] == pytest.approx(1.0)
+    assert maj["n_correct_subjects"] == 2
+
+    maj_multi = compute_subject_majority_metrics(
+        np.array([0, 1, 0, 1]),
+        np.array(["s0", "s0", "s1", "s1"]),
+        np.array([0, 1, 0, 1]),
+        n_classes=2,
+    )
+    assert maj_multi["applicable"] is False
+    assert maj_multi["subject_majority_accuracy"] is None
+    assert maj_multi["subject_majority_balanced_accuracy"] is None
+
+    X_ep_id = rng.standard_normal((60, 20))
+    y_ep_id = np.repeat([0, 1], 30)
+    s_ep_id = np.repeat([f"id{i:02d}" for i in range(12)], 5)
+    X_ep_ood = rng.standard_normal((30, 20)) + 2.5
+    s_ep_ood = np.repeat([f"od{i:02d}" for i in range(6)], 5)
+    p_gt_n = run_subject_level_p_gt_n_ood(
+        X_ep_id, y_ep_id, s_ep_id, X_ep_ood, s_ep_ood, seeds=(42,), n_splits=3, k=3
+    )
+    assert p_gt_n["p_gt_n_train_all_folds"] is True
+    assert p_gt_n["log_bandpower"]["mahalanobis_ledoit_wolf"]["auroc"]["mean"] > 0.8
+    assert "loso_pooled_oof" in p_gt_n
+    assert p_gt_n["loso_pooled_oof"]["scale_note"] == "cross_fold_loso_scores"
+    assert p_gt_n["loso_pooled_oof"]["n_id_oof"] == 12
+    assert p_gt_n["loso_pooled_oof"]["n_ood_oof"] == 6
+    assert p_gt_n["loso_pooled_oof"]["mahalanobis_ledoit_wolf"]["auroc"] > 0.8
 
 
 def test_fold_workers_determinism_eegnet_and_speccnn(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1140,7 +1276,9 @@ def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
                         "pooled_ece": pooled,
                         "subject_macro_ece": macro,
                         "per_fold_temperature_scaling": {
-                            "frac_subjects_worsened_by_global_T": {"mean": wors}
+                            "frac_subjects_worsened_by_global_T": {"mean": wors},
+                            "test_nll_before": {"mean": 1.2},
+                            "test_nll_after": {"mean": 0.9},
                         },
                     }
                 }
@@ -1166,7 +1304,7 @@ def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
             "knn_l2_norm": {"auroc": {"mean": 0.45, "std": 0.05}},
         }
 
-    prov = {"version": "0.1.0", "git_sha": "0123456789abcdef"}
+    prov = {"version": "0.2.1", "git_sha": None}
     d45 = {
         "seeds": [42, 123, 2026],
         "eeg_leakguard_provenance": prov,
@@ -1195,6 +1333,8 @@ def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
             "n_violating_pairs": gb * 10,
             "n_surviving_eval_windows": 500 - gb * 5,
             "surviving_accuracy": 0.80 - gb * 0.0002,
+            "surviving_accuracy_mean": 0.80 - gb * 0.0002,
+            "surviving_accuracy_std": 0.002,
         }
         for gb in (0, 2, 5, 10, 20, 30)
     ]
@@ -1207,8 +1347,13 @@ def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
             "random_epoch": {m: _model_entry(0.82) for m in MODEL_ORDER},
             "groupkfold_5": {m: _model_entry(0.50) for m in MODEL_ORDER},
         },
-        "within_subject_temporal": {"audit": {"guard_band_curve": curve}},
-        "within_subject_temporal_naive_comparison": {"audit": {"guard_band_curve": curve}},
+        "within_subject_temporal_ceteris_paribus": {
+            "seeds": [42, 123, 2026],
+            "n_recordings_kept": 31,
+            "n_recordings_input": 32,
+            "separate_segment_filter": {"audit": {"guard_band_curve": curve}},
+            "full_recording_filter": {"audit": {"guard_band_curve": curve}},
+        },
         "participant_group_breakdown": {
             "htr": {"n_subjects": 10, "n_epochs": 250, "subject_acc_mean": 0.48,
                     "subject_acc_std": 0.12},
@@ -1237,6 +1382,20 @@ def test_plot_results_cli_and_generation(tmp_path: Path) -> None:
         "cross_dataset_hardware_shift_control": {
             "ds004504_id_vs_ds003969_ood": {"log_bandpower": _ood_suite(0.86)},
             "ds004504_id_vs_ds006110_ood": {"log_bandpower": _ood_suite(0.68)},
+        },
+        "subject_level_p_gt_n_ood": {
+            "same_hardware_clinical_ood_ds004504": {"log_bandpower": _ood_suite(0.54)},
+            "same_hardware_cognitive_context_ood_ds006110": {
+                "video_ses01_eyes_open": {"log_bandpower": _ood_suite(0.95)},
+                "resting_state_ses02_psilocybin": {"log_bandpower": _ood_suite(0.82)},
+            },
+            "cross_dataset_hardware_shift_control": {
+                "ds004504_id_vs_ds003969_ood": {"log_bandpower": _ood_suite(0.91)},
+                "ds004504_id_vs_ds006110_ood": {
+                    "n_ood_subjects": 12,
+                    "log_bandpower": _ood_suite(0.75),
+                },
+            },
         },
     }
 

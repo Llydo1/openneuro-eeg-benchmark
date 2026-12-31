@@ -5,7 +5,6 @@ from .baselines import (
     SpectrogramCNN,
     fit_predict_eegnet_torch,
     fit_predict_logreg,
-    fit_predict_spec_cnn_with_gradcam,
 )
 
 __all__ = [
@@ -13,5 +12,4 @@ __all__ = [
     "SpectrogramCNN",
     "fit_predict_eegnet_torch",
     "fit_predict_logreg",
-    "fit_predict_spec_cnn_with_gradcam",
 ]
