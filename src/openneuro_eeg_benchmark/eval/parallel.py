@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import multiprocessing
 import os
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -241,6 +242,7 @@ def run_torch_folds_parallel(
     try:
         with ProcessPoolExecutor(
             max_workers=n_workers,
+            mp_context=multiprocessing.get_context("spawn"),
             initializer=_init_torch_worker,
             initargs=(per_worker_threads,),
         ) as executor:
