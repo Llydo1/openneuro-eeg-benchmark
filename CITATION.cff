@@ -3,6 +3,8 @@ message: "If you use this software or benchmark results, please cite it using th
 title: "openneuro-eeg-benchmark"
 type: software
 version: "0.1.0"
+doi: "10.5281/zenodo.25823361"
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/Llydo1/openneuro-eeg-benchmark"
 authors:

@@ -1,5 +1,9 @@
 # openneuro-eeg-benchmark
 
+[![CI](https://github.com/Llydo1/openneuro-eeg-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Llydo1/openneuro-eeg-benchmark/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25823360.svg)](https://doi.org/10.5281/zenodo.25823360)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **`v0.1.0`** — Cross-dataset benchmark evaluating split leakage inflation, temporal guard-band behavior, subject-macro calibration drift, EMG/reference shortcut reliance, and same-hardware versus cross-dataset out-of-distribution (OOD) detection across three public `CC0` OpenNeuro human EEG datasets (**116 participants**, **54,277 epochs**) using [`eeg-leakguard`](https://github.com/Llydo1/eeg-leakguard) as the single auditing backend.
 
 ![openneuro-eeg-benchmark overview across ds004504, ds003969, and ds006110](docs/assets/benchmark_overview.png)
@@ -114,6 +118,8 @@ Verification logs from running the `eeg-leakguard` CLI directly on exported real
 
 ## Citation & Links
 
+- **Zenodo Concept DOI** (always resolves to latest release): [`10.5281/zenodo.25823360`](https://doi.org/10.5281/zenodo.25823360)
+- **`v0.1.0` Version DOI**: [`10.5281/zenodo.25823361`](https://doi.org/10.5281/zenodo.25823361)
 - Dataset and method citations (DOIs verified against BIDS `dataset_description.json`, Crossref, OpenNeuro, publisher, and arXiv records): [`docs/REFERENCES.md`](docs/REFERENCES.md)
 - Software citation metadata: [`CITATION.cff`](CITATION.cff)
 - AI assistance disclosure: [`docs/ai_disclosure.md`](docs/ai_disclosure.md)
